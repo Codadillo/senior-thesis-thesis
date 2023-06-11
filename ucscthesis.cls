@@ -291,9 +291,9 @@
 \hfill \parbox{3in}{
     The \Dissertationname{} of {\@author}\\ is approved:
 } \\
-\bigskip \bigskip
-\hfill\rule{2.6in}{0.5pt}\\
-\hfill\makebox[2.6in][l]{\@chair, Chair }\\
+% \bigskip \bigskip
+% \hfill\rule{2.6in}{0.5pt}\\
+% \hfill\makebox[2.6in][l]{\@chair, Chair }\\
 \bigskip \medskip
 \hfill\rule{2.6in}{0.5pt}\\
 \hfill\makebox[2.6in][l]{\@committeememberone}\\

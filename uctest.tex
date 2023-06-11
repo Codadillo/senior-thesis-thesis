@@ -20,24 +20,37 @@
 % Use PostScript fonts as required by UCSC Dissertation Preparation Guidelines
 \usepackage{pslatex}
 
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+\usepackage{cleveref}
+\usepackage{subcaption}
+\usepackage{minted}
+\usemintedstyle{pastie}
+\setminted[]{
+  linenos,  frame=lines,
+framesep=2mm,
+baselinestretch=1.2,
+fontsize=\footnotesize}
+
 \begin{document}
 
 % Declarations for Front Matter
 
-\title{The Elements of Theses}
-\author{Perry H. Disdainful}
-\degreeyear{1994}
-\degreemonth{March}
-\degree{DOCTOR OF PHILOSOPHY}
-\chair{Professor Ignatius Arrogant}
-\committeememberone{Professor Ivory Insular}
-\committeemembertwo{Professor General Reference}
+\title{Improving Rust's Generators by Going with the Flow }
+\author{Leo Conrad-Shah}
+\degreeyear{2023}
+\degreemonth{June}
+\degree{Bachelors of Science}
+\chair{}
+\committeememberone{Professor Andrew Quinn}
+\committeemembertwo{Professor Peter Alvaro}
 \committeememberthree{Professor Ipsum Lorem}
-\numberofmembers{4} %% (including chair) possible: 3, 4, 5, 6
-\deanlineone{Dean John Doe}
-\deanlinetwo{Vice Provost and Dean of Graduate Studies}
+\numberofmembers{2} %% (including chair) possible: 3, 4, 5, 6
+\deanlineone{Professor Katia Obraczka}
+\deanlinetwo{Undergraduate Director}
 \deanlinethree{}
-\field{Indigineous Peoples Basketry}
+\field{COMPUTER SCIENCE}
 \campus{Santa Cruz}
 
 \begin{frontmatter}
@@ -50,72 +63,223 @@
 \listoftables
 
 \begin{abstract}
-Theses have elements.  Isn't that nice?
+Coroutines are an increasingly common structure for programming concurrently, both for modeling asynchronous operations as well as iterator-like streams. At their core, coroutines are functions that cooperatively yield control of their thread of execution to other routines. Given the immense utility that coroutines provide to system designers and programmers, many programming languages provide first-class coroutine support through keywords such as yield. The coroutine design space is quite large, but most languages like Rust and Python implement stackless semicoroutines, also known as generators. Generators are a subset of coroutines that do not have a stack while suspended (stackless) and can only suspend to and be resumed by their caller (semi). 
 
+When transforming generators into executable structures, languages such as Rust produce state machines that associate one or more states with each suspension point, encoding both the information required for resumption at that state, as well as where to resume. Currently, Rust produces these state machines using enums and match statements. Although this transformation method is sound, in a performance-focused systems language like Rust, it is critical that its emitted machine code has as little overhead as possible. Thus, we present flow machines, an alternate, function-pointer-based representation for state machines to improve the performance of resumption without constraining expressivity. Furthermore, we implement a prototype for transforming generators into flow machines within the Rust compiler and use it to evaluate them in comparison to the current compiler's usage of standard state machines.  
 \end{abstract}
-
-\begin{dedication}
-\null\vfil
-{\large
-\begin{center}
-To myself,\\\vspace{12pt}
-Perry H. Disdainful,\\\vspace{12pt}
-the only person worthy of my company.
-\end{center}}
-\vfil\null
-\end{dedication}
-
-
-\begin{acknowledgements}
-I want to ``thank'' my committee, without whose ridiculous demands, I
-would have graduated so, so, very much faster.
-\end{acknowledgements}
 
 \end{frontmatter}
 
-\part{First Part}
-
 \chapter{Introduction}
 
-Every dissertation should have an introduction.  You might not realize
-it, but the introduction should introduce the concepts, background,
-and goals of the dissertation.
+At a high level, coroutines are procedures that cooperatively yield control of their thread of execution to other routines. Under this definition, coroutines are incredibly useful for modeling asynchronous and concurrent programs, as such programs at their best efficiently interleave multiple procedures on the same threads. Iterators and streams, which are procedures that yield a sequence of values to other procedures, are also modeled well as coroutines due to the interleaving between producer and consumer. Given the utility of these use cases, more languages are implementing first-class support for coroutines. But, due to the complexity and lack of specificity provided by the most general definition of coroutines, languages, such as Rust, C\#, and Python, generally implement only a well-defined strict subset of coroutines. Specifically, these languages implement stackless semicoroutines, also known as generators, which are a subset of coroutines that do not own a stack while suspended (stackless) and can only suspend to and be resumed by their caller (semi). 
 
-\begin{table}
-\begin{tabular}{|l|r|}
-  \hline 
-Title & Author \\
-\hline
-War And Peace & Leo Tolstoy \\
-The Great Gatsby & F. Scott Fitzgerald \\ \hline
-\end{tabular}
-\caption{A normalsize table.  There has been a complaint that table
-captions are not single-spaced.  This is odd because the code
-indicates that they should be.}
-\end{table}
+Although restrictive, the decision to only provide first-class coroutine support for generators is well-motivated. For example, The desire of the language to not limit the applicability of other core language features (such as static analysis and borrow checking in Rust) calls for modeling coroutines similar in terms of already existing constructs. For some programmers, the desire to use thousands or more coroutines at once requires limited memory overhead. Likewise, the desire to limit the excessively complex program flows that general coroutines produce calls for restricting them further. The specifics of generators certainly help achieve all these goals, for both the language and programmer in a variety of ways. First, the lack of a full call stack decreases memory overhead massively and also eliminates mistakenly yielding from subroutines. Second, only allowing coroutines to suspend to their caller keeps program flow manageable while also leveraging languages' already existent structure for calling functions. Finally, the combination of both restraints—stackless and semi—keeps coroutine logic local and similar in form to straightforward function calls, better enabling program analysis and reasoning. 
 
-\begin{table}
-\caption{A small table.}
-\begin{scriptsizetabular}{|l|r|}
-  \hline 
-Title & Author \\
-\hline
-War And Peace & Leo Tolstoy \\
-The Great Gatsby & F. Scott Fitzgerald \\ \hline
-\end{scriptsizetabular}
-\end{table}
+We will primarily be focusing on Rust's implementation of generators, which stably provides futures (a subset of generators useful for modeling tasks that should be completed eventually) and unstably provides generators. Here, stably means that a feature is available by default, and unstably means that they are only exposed to programmers who use the nightly compiler, which is more experimental. Internally, futures are trivially transformed into generators within the compiler, so we will continue to mostly consider generators. When writing a Rust generator, a user indicates a suspension point using the yield keyword and the completion of a generator by returning a value. During compilation, each generator definition is compiled into its own data structure with state that captures the data (such as local variables) required for resumption and an associated resume function that will drive the generator to its next yield point or return. These generator data structures are implemented as state machines represented by enums, with one variant per yield (in addition to the unresumed state and a few others for cleanup). Each variant corresponds to a state, and when the generator is stored as a given state corresponding to some yield point, semantically it should appear to continue from after that yield when resumed next. 
 
-\chapter{Previous Work}
+The current Rust compiler writes the resume function for coroutines by matching on the current state enum, branching to the basic block corresponding to the start of the resumption point associated with the current variant. It then also rewrites each instance of the yield keyword with an overwrite of the state (to be the state corresponding to resuming after that yield) followed by a return. This rewrite effectively converts a generator into a standard Rust function that can be called and is expected to return like any other. In addition to these transformations, which rewrite the control flow of yields in terms of normal Rust control flow, the compiler also analyzes what information is live across yield points and thus must be stored in those yield point's state variants.
 
-Some other research was once performed.
+Although Rust's current transformation method is sound, in a performance-focused systems language that touts itself as requiring no runtime and providing zero-cost abstractions, it is critical that its emitted machine code has as little overhead as possible. Whenever using a language feature to avoid writing complex code manually, programmers of Rust still expect their resultant binaries to be as close to optimal as possible, and this expectation certainly extends to generators. Unfortunately, the current generator transform imposes more overhead than is necessary. By encoding where to resume next as an enum, at every resumption, the code produced by the compiler must recompute the exact address of where to resume based on that enum, usually using a jump table. This computation should be unnecessary, as whenever the enum is assigned to, the compiler has full knowledge of where it should resume next. Thus, we present flow machines, a different method to reify the control flow of generator state machines while leveraging this insight to improve the performance of resumption. 
+
+Flow machines, rather than storing state as an enum with one variant per state, store state as a C-style union plus a function pointer. The function pointer points to where resumption should continue, removing a layer of indirection between states and the procedure they represent, and the union corresponds to the data and locals necessary for continuation. Thus, instead of matching on an enum, resumption becomes a simple function call to the inner function pointer, and yields, instead of assigning the state to a new variant, assign the function pointer to point to right after that yield point. By using function pointers, resumption does not need to recompute where to resume based on the discriminant and can just follow the pointer directly, which is faster. The core idea behind flow machines is directly coupling the identity of the current state, previously represented by which variant the state machine currently is, with the resumption corresponding to that state. 
+
+In the rest of this thesis, we give further background on coroutines and language support for them, more formally define flow machines and their relationship to state machines, present an implementation of the flow machine generator representation in the Rust compiler, and evaluate this implementation relative to the current one. In our evaluations, we find that flow machines regularly outperform the current compiler's implementation, even exceeding a 20\% improvement in the most extreme cases.
+
+\chapter{Background}
+
+\section{Coroutines}
+Coroutines, defined as procedures that cooperatively yield control of their thread of execution to other routines, are incredibly useful for modeling concurrent and asynchronous programs. By giving the programmer control over yields, coroutines allow them to clearly and unambiguously define their units of execution as the regions between suspension points. Additionally, coroutines provide much-needed structure to concurrent programs by explicitly describing boundaries in computation as suspension points and dependencies between coroutines through the point of resumption and suspension.
+
+A classic example of a simple coroutine may be a procedure that reads a megabyte of data in a non-blocking fashion, as shown in \cref{0x783a}. It reads bytes in from its source until it finds that there are none to read, and then rather than blocking until new bytes become available, it suspends its execution (eventually returning, in the normal sense, once it has read the full megabyte). Thus, while it is suspended, another process can make use of its thread of execution, eventually yielding control back so it can hopefully complete. From even this simple example, another key advantage of coroutines becomes clear: their composability. For example, if we have some other procedure that decrypts our one megabyte block in a streaming fashion, that too could be a coroutine, yielding when it currently has no data to decrypt. Or, perhaps we could multiplex reading multiple blocks of data from different sources by making each reader a coroutine that yields to the others when data is unavailable. 
 
 \begin{figure}
-\caption{A first figure.}
+  \begin{center}
+  \begin{minted}{rust}
+let mut buf = [0; MB_SIZE];
+let mut cursor = &mut buf;
+let generator = move || {
+    loop {
+        match file.read(cursor) {
+            Ok(0) => handle_eof(),
+            Ok(n) => cursor = &mut cursor[n..],
+        
+            Err(WouldBlock) => yield,
+            Err(e) => handle_error(e),
+        }
+    }
+};    
+  \end{minted}
+\end{center}
+  \caption{A simple coroutine (written in Rust) that reads from a file until it has read a 1 MB byte block, yielding whenever the operation would block so that the caller can do something useful in the meantime. }
+  \label{0x783a}
 \end{figure}
 
-\begin{figure}
-\caption{A second figure.}
+Although coroutines are certainly useful for structuring and composing programs, they are also difficult to write by hand. Writing the control flow, logic, and safety required to represent a suspendable function is quite cumbersome and leads to programs that are difficult to intuit and modify. Furthermore, while the composability of coroutines is an advantage, it is also usually a necessity. When writing coroutine-centric programs, all or almost all procedures need to be coroutines, for if they are not, then a normal routine could control the thread of execution and inadvertently starve the coroutines. Similarly, interpreting the outputs and suspension of a coroutine usually requires that both the interpreter and the target of suspension also be coroutines. After all, coroutines are cooperative routines, so unsurprisingly, things can go poorly when the expectation of cooperation is not upheld by all routines. The combination of all these factors—the utility of coroutines, the difficulty of manually writing them, and their necessary prevalence within codebases that use them—has led many popular programming languages to provide first-class support for writing them, which is surveyed in the next section.
+
+\section{Language Support for Coroutines}
+As more languages provide first-class coroutines, usually through something like a yield keyword, it is important to assess where they fall within the possible design space. Ultimately, we will focus on Rust's implementation of coroutines and how the goals of Rust's design, as well as what seems to be the general consensus among other languages, motivate and align with flow machines, which we will introduce later. 
+
+None of C\#, Rust, or Python (and others) implement fully general coroutines. Instead, they provide stackless semicoroutines, a subset of coroutines that do not own an entire call stack while suspended and can only suspend to and be resumed by their caller. 
+
+Although less expressive, stackless coroutines have their advantages, which is likely why they seem to be the normative implementation that languages choose. Stackful coroutines can impose a massive memory overhead, as the full call and frame stack of a procedure at its most can be megabytes in size. The primary downside of using stackless coroutines over stackful ones is that, while the memory required for each coroutine is significantly smaller, arbitrary functions called at any point during a coroutine cannot suspend. So, if coroutine A calls some function B, B cannot suspend A, as its stack would not be kept around. Of course, a programmer can still construct hierarchical structures of coroutines even if they are stackful, but to do so, the parent coroutine must willingly track and propagate suspensions of its child coroutines upwards. In other words, while B cannot suspend A, if B is written as a coroutine, then A can repeatedly resume B, yielding whenever B does. In any case, this is arguably preferable as it makes program structure more explicit.
+
+Semicoroutines are also less expressive than full coroutines, as suspension points simply yield control to the caller, thus giving coroutines less control and ability to express their relationships internally. Unfortunately, full coroutines often require a larger runtime to keep track of coroutine identity and lifetime. In other words, when using general coroutines, an overarching runtime (likely including a garbage collector) is needed to track which coroutines are currently in progress and destruct them and resume them as needed. On the other hand, most programming languages are already built to handle control flow from a callee to its caller (i.e. returning in a normal function), so semicoroutines can integrate well into the already existent structure of their language. Furthermore, general coroutines could interfere with compile-time analysis in a way that semicoroutines do not.
+
+To expose stackless semicoroutines, C\#, Rust, and Python expose yield and async/await keywords. Semantically, an invocation of yield corresponds to suspending the current function while providing a value to its caller, and an invocation of await corresponds to waiting for another coroutine to finish executing, propagating suspensions upwards. The value yielded by a generator is entirely optional and is most useful for representing streams or iterators which produce a sequence of values. We refer to coroutines that use yield as generators because usually suspensions generate values for the caller. Conversely, we refer to coroutines that use await as futures, because they usually represent a value-producing process that will complete at some point in the future. Although they have slightly different use cases, futures are just a subset of generators, so oftentimes we will refer to both as generators. 
+
+\begin{figure}[ht!]
+\begin{minted}{rust}
+// A simple generator and future in Rust
+fn generator() -> impl Generator {
+  yield some_operation();
+  if condition() {
+      yield another_operation();
+  }
+}
+
+async fn future() -> impl Future {
+  some_future().await;
+  if condition() {
+      another_future().await
+  }
+}
+\end{minted}
+\begin{subfigure}[h]{0.5\linewidth}
+\begin{minted}{python}
+# A simple generator and future in Python
+def generator():
+    yield some_operation()
+
+    if condition():
+        yield another_operation()
+
+
+async def future():
+    await some_future()
+
+    if condition():
+        await another_future()
+  \end{minted}
+\end{subfigure}
+\begin{subfigure}[h]{0.5\linewidth}
+  \begin{minted}{CSharp}
+// A simple generator and future in C#
+public IEnumerable<Output> Generator() {
+    yield return some_operation();
+    if (condition()) {
+        yield return another_operation();
+    }
+}
+public static async Task Future() {
+    await some_future();
+    if (condition()) {
+        await another_future();
+    }
+}    
+\end{minted}
+  \end{subfigure}
+  \caption{A basic generator and future written in Rust, Python, and C\#.}
+  \label{0x8aec}
 \end{figure}
+
+Beyond syntax and the semantics of that syntax, these languages need a way to execute generators. Python accomplishes this by treating generators as resumable functions, where it represents generators as objects that track where resumption should continue execution, as well as all the local variables of the function. Although this is a fairly transparent model, it depends upon the Python runtime. On the other hand, both C\# and Rust implement generators by compiling them to state machines. For each yield point, these languages create a new state in the generators' state machine that contains any locals that must persist across it. Then, the compiler transforms each yield into an assignment of the state machine's state (to whatever state corresponds to the next yield point) and a return. Thus, the state machine represents a generator in motion and its caller is responsible for owning it. The goal of the state machine transformation is to represent a generator in terms of language constructs that already exist while keeping the overhead as minimal as possible. Because Rust aspires to impose as little runtime overhead as possible and keep its abstractions zero-cost, we will focus on improving the performance of Rust's generators. For reference, the abstract interface for Rust's generators can be found in \cref{0x6b59}.
+
+\begin{figure}
+\begin{minted}{rust}
+  // The generator trait.
+// The R generic parameter is its resumption argument.
+pub trait Generator<R = ()> {
+  // The type of the values yielded by the generator.
+  type Yield;
+
+
+  // The type of the value returned by the generator on completion.
+  type Return;
+
+
+  // Resume the generator, executing all of its compute until the next yield point.
+  // Pin is used to ensure that Self does not get moved, allowing self-referentiality
+  // within the generator type. For simplicity, self is essentially just a mutable reference.
+  fn resume(
+      self: Pin<&mut Self>,
+      arg: R
+  ) -> GeneratorState<Self::Yield, Self::Return>;
+}
+
+
+// The enum representing the result of generator resumption.
+// Note that "State" here has no relation to the states of
+// the state machines we discuss throughout this paper.
+pub enum GeneratorState<Y, R> {
+  Yielded(Y),
+  Complete(R),
+}
+\end{minted}
+\caption{The abstract generator interface which all Rust generators must implement.}
+\label{0x6b59}
+\end{figure}
+
+\chapter{Flow Machines}
+
+In this section, we present the definition of flow machines as a specific implementation of state machines. Let $M$ be some state machine with states $S = \{s_1, s_2, …\}$, alphabet $\Sigma = \{\sigma_1, \sigma_2, … \}$, transition outputs $Y$, and transition function $\delta : S \times \Sigma \rightarrow S \times Y$. An implementation of $M$ consists of the data structure for encoding all $S$ and the specific procedure for executing $\delta$. To implement $M$, we define $T = \{ U_1, …, U_n \}$ as a finite set of types, collectively capable of representing all $s \in S$, as well as $\Delta_i : U_i \times \Sigma \rightarrow S \times Y$ such that $\Delta_i$ represents the transition function for just values $s \in S$ of type $U_i$. 
+
+The “traditional” implementation of state machines, such as the one currently in the Rust compiler for generators, describe the data structure for $M$ as an enum with one variant per $U_i$, i.e. the 2-tuple of type $(\mathbb{Z}, S)$ where the first element—called the discriminant—uniquely indicates the type of the second element. They then describe the specific procedure for executing $\delta$ as a switch statement on the discriminant, with the branch corresponding to the discriminant being $i$ executing $\Delta_i$ inline. In Rust, because match statements get compiled to C-like switch statements, we will roughly use the two interchangeably.
+
+Flow machines implement state machines slightly differently. They describe the data structure for $M$ as the 2-tuple of type $(P, S)$, where $P$ is the type of a function pointer to any $\Delta_i$. Like the discriminant before, the first element of this tuple uniquely describes the type of the second element using the one-to-one correspondence between $\Delta_i$ and $U_i$. Using this data representation, the specific procedure for executing $\delta$ is simply a call to the first element of the 2-tuple.
+
+A Rust pseudocode representation of these two implementations as applied to the generator interface can be found in \cref{0x2fb1}. Because Rust allows mutation, we expect our transition function to overwrite the output state by accessing self, rather than returning it in addition to overwriting the discriminant or function pointer accordingly. Also, for this pseudocode,  without loss of generality, we conflate $Y$ with GeneratorState type defined in \cref{0x6b59}. 
+
+\begin{figure}
+\begin{minted}{rust}
+  enum TraditionalGenerator {
+    U1(U1),
+    U2(U2),
+    ...,
+    Un(Un),
+}
+
+
+impl Generator<Sigma> for TraditionalGenerator {
+    fn resume(self: Pin<&mut Self>, arg: Sigma) -> Y {
+        match self {
+            U1(s) => Delta1(self, s, arg),
+            U2(s) => Delta2(self, s, arg),
+            ...,
+            Un(s) => DeltaN(self, s, arg),
+        }
+    }
+}
+
+
+struct FlowMachineGenerator {
+    p: fn(Pin<&mut Self>, Sigma) -> Y,
+    s: FlowMachineGeneratorS,
+}
+
+
+union FlowMachineGeneratorS {
+    u1: U1,
+    u2: U2,
+    ...,
+    un: Un,
+}
+
+
+impl Generator<Sigma> for FlowMachineGenerator {
+    fn resume(self: Pin<&mut Self>, arg: Sigma) -> Y {
+        (self.p)(self, arg)
+    }
+}
+\end{minted}
+  \caption{The traditional and flow machine implementations of state machines written in Rust pseudocode.}
+  \label{0x2fb1}
+\end{figure}
+
+
+\chapter{The Rust Compiler}
+
+To integrate flow machines into the Rust compiler, we must first understand the compiler's structure and where and how it transforms generators into state machines. 
 
 \chapter{Conclusion}
 
