@@ -668,10 +668,6 @@ OUTPUT uctest.toc
 INPUT ./uctest.lof
 INPUT uctest.lof
 INPUT uctest.lof
-INPUT /usr/share/texlive/texmf-dist/fonts/vf/adobe/times/zptmcmrm.vf
-INPUT /usr/share/texlive/texmf-dist/fonts/tfm/adobe/symbol/psyr.tfm
-INPUT /usr/share/texlive/texmf-dist/fonts/tfm/adobe/times/ptmri8r.tfm
-INPUT /usr/share/texlive/texmf-dist/fonts/tfm/public/cm/cmmi10.tfm
 OUTPUT uctest.lof
 INPUT ./uctest.lot
 INPUT uctest.lot
@@ -747,6 +743,10 @@ INPUT ./_minted-uctest/8B1EA29E2A86BDFBC52072BD52974EEE59FE0C6BAC5FD02BA03B3E47C
 INPUT _minted-uctest/8B1EA29E2A86BDFBC52072BD52974EEE59FE0C6BAC5FD02BA03B3E47C0E6E5E1.pygtex
 INPUT ./_minted-uctest/8B1EA29E2A86BDFBC52072BD52974EEE59FE0C6BAC5FD02BA03B3E47C0E6E5E1.pygtex
 INPUT _minted-uctest/8B1EA29E2A86BDFBC52072BD52974EEE59FE0C6BAC5FD02BA03B3E47C0E6E5E1.pygtex
+INPUT /usr/share/texlive/texmf-dist/fonts/vf/adobe/times/zptmcmrm.vf
+INPUT /usr/share/texlive/texmf-dist/fonts/tfm/adobe/symbol/psyr.tfm
+INPUT /usr/share/texlive/texmf-dist/fonts/tfm/adobe/times/ptmri8r.tfm
+INPUT /usr/share/texlive/texmf-dist/fonts/tfm/public/cm/cmmi10.tfm
 INPUT /usr/share/texlive/texmf-dist/fonts/vf/adobe/times/zptmcmr.vf
 INPUT /usr/share/texlive/texmf-dist/fonts/vf/adobe/times/zpzccmry.vf
 INPUT /usr/share/texlive/texmf-dist/fonts/tfm/public/cm/cmsy10.tfm

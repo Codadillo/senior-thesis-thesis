@@ -1,6 +1,6 @@
 \contentsline {chapter}{List of Figures}{v}{}%
-\contentsline {chapter}{List of Tables}{vii}{}%
-\contentsline {chapter}{Abstract}{viii}{}%
+\contentsline {chapter}{List of Tables}{vi}{}%
+\contentsline {chapter}{Abstract}{vii}{}%
 \contentsline {chapter}{\numberline {1}Introduction}{1}{}%
 \contentsline {chapter}{\numberline {2}Background}{5}{}%
 \contentsline {section}{\numberline {2.1}Coroutines}{5}{}%
@@ -14,11 +14,11 @@
 \contentsline {chapter}{\numberline {5}Experimental Evaluation}{24}{}%
 \contentsline {section}{\numberline {5.1}Generators with increasingly more yield points}{26}{}%
 \contentsline {section}{\numberline {5.2}Generators with intermediate compute per resumption}{29}{}%
-\contentsline {section}{\numberline {5.3}Miscellaneous generators}{31}{}%
+\contentsline {section}{\numberline {5.3}Miscellaneous generators}{30}{}%
 \contentsline {section}{\numberline {5.4}Composed Generators}{34}{}%
-\contentsline {chapter}{\numberline {6}Transparency to the Compiler}{36}{}%
-\contentsline {section}{\numberline {6.1}Specific Optimizations}{37}{}%
-\contentsline {section}{\numberline {6.2}Improving Optimizations}{41}{}%
-\contentsline {chapter}{\numberline {7}Conclusion}{43}{}%
-\contentsline {chapter}{\numberline {A}Some Ancillary Stuff}{46}{}%
-\contentsline {chapter}{Bibliography}{47}{}%
+\contentsline {chapter}{\numberline {6}Transparency to the Compiler}{37}{}%
+\contentsline {section}{\numberline {6.1}Specific Optimizations}{38}{}%
+\contentsline {section}{\numberline {6.2}Improving Optimizations}{42}{}%
+\contentsline {chapter}{\numberline {7}Conclusion}{44}{}%
+\contentsline {chapter}{\numberline {A}Some Ancillary Stuff}{47}{}%
+\contentsline {chapter}{Bibliography}{48}{}%

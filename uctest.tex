@@ -118,7 +118,7 @@ let generator = move || {
 };    
   \end{minted}
 \end{center}
-  \caption{A simple coroutine (written in Rust) that reads from a file until it has read a 1 MB byte block, yielding whenever the operation would block so that the caller can do something useful in the meantime.}
+  \caption{A simple IO-based coroutine.}{A simple coroutine (written in Rust) that reads from a file until it has read a 1 MB byte block, yielding whenever the operation would block so that the caller can do something useful in the meantime.}
   \label{0x783a}
 \end{figure}
 
@@ -223,7 +223,7 @@ pub enum GeneratorState<Y, R> {
   Complete(R),
 }
 \end{minted}
-\caption{The abstract generator interface which all Rust generators must implement.}
+\caption{The Rust generator interface.}{The abstract generator interface which all Rust generators must implement.}
 \label{0x6b59}
 \end{figure}
 
@@ -279,7 +279,7 @@ impl Generator<Sigma> for FlowMachineGenerator {
     }
 }
 \end{minted}
-  \caption{The traditional and flow machine implementations of state machines written in Rust pseudocode.}
+  \caption{The traditional and flow machines state machine implementations.}{The traditional and flow machine implementations of state machines written in Rust pseudocode.}
   \label{0x2fb1}
 \end{figure}
 
@@ -344,7 +344,7 @@ With a functioning implementation of flow machines integrated into the Rust comp
   \end{tabular}
   \end{center}
 
-\caption{The specifications of the two benchmarking machines used for evaluating flow machines.}
+\caption{The specs of our two benchmarking machines.}{The specifications of the two benchmarking machines used for evaluating flow machines.}
 \label{0x7ae0}
 \end{table}
 
@@ -362,7 +362,7 @@ fn workload<G: Generator>(generator: G) -> G::Return {
 }
 \end{minted}
 
-  \caption{The workload of one benchmark sample for a given benchmark. This code is simplified to remove peculiarities from the benchmarking setup and suite.}
+  \caption{The benchmarking workload.}{The workload of one benchmark sample for a given benchmark. This code is simplified to remove peculiarities from the benchmarking setup and suite.}
   \label{0xecbe}
 \end{figure}
 
@@ -380,7 +380,7 @@ In this set of benchmarks, we measure the impact of the number of distinct yield
 }
 \end{minted}
 
-\caption{The form of the generators tested in section 5.1's benchmarks. A version of this generator was created and tested for each $i$ from 1 to 100.}
+\caption{A generator with many states.}{The form of the generators tested in section 5.1's benchmarks. A version of this generator was created and tested for each $i$ from 1 to 100.}
 \label{0x670e}
 \end{figure}
 
@@ -390,7 +390,7 @@ The results for these benchmarks on our two testing machines are depicted in \cr
 \includegraphics[scale=0.4]{relabeled-graphs/local-distinct-states-lines.png}
 \includegraphics[scale=0.4]{relabeled-graphs/dennard-distinct-states-lines.png}
 
-\caption{The relationship between the number of distinct yield points and the average execution time of a generator of only yields.}
+\caption{Benchmarking results for generators with many states.}{The relationship between the number of distinct yield points and the average execution time of a generator of only yields.}
 \label{0x9422}
 \end{figure}
 
@@ -419,7 +419,7 @@ fn yields_intermediate_gen(cycles: u64) -> impl Generator {
 }
 \end{minted}
 
-\caption{A simple generator that alternates between yields and a scalable amount of intermediate compute. Note that we add in extra yield points to get this benchmark above the distinct state threshold found in section 5.1.}
+\caption{A generator with intermediate comute.}{A simple generator that alternates between yields and a scalable amount of intermediate compute. Note that we add in extra yield points to get this benchmark above the distinct state threshold found in section 5.1.}
 \label{0xd813}
 \end{figure}
 
@@ -432,7 +432,7 @@ The results for this set of benchmarks on our two testing machines are depicted 
 \includegraphics[scale=0.3]{relabeled-graphs/dennard-interspersed-lines.png}
 \end{center}
 
-\caption{The relationship between the amount of intermediate compute between yields and the average execution time of the generator depicted in \cref{0xd813}.}
+\caption{Benchmarking results for generators with intermediate compute.}{The relationship between the amount of intermediate compute between yields and the average execution time of the generator depicted in \cref{0xd813}.}
 \label{0xd7e5}
 \end{figure}
 
@@ -464,7 +464,7 @@ b64helper\_gen & 37.314 ns & 35.167 ns & \color{darkgreen} 5.7\% \\ \hline
 foldable\_gen & 3.0361 ns & 21.080 µs & \color{red} -694,211.8\% \\ \hline  
 \end{tabular}
 
-\caption{The comparative performance of the two generator implementations across a variety of generators.}
+\caption{Benchmarking results for miscellaneous generators.}{The comparative performance of the two generator implementations across a variety of generators.}
 \label{0x449c}
 \end{table}
 
@@ -559,7 +559,7 @@ fn joined_gen(initial_state: u64) -> impl Generator {
   \end{minted}
   \end{subfigure}
 
-  \caption{The two composed generators tested in this section. Each generator consists of propagating the resumptions of multiple inner generators.}
+  \caption{Two generators composed of other generators.}{The two composed generators tested in this section. Each generator consists of propagating the resumptions of multiple inner generators.}
   \label{0x6f9c}
 \end{figure}
 
@@ -581,7 +581,7 @@ The results of our benchmarks on sequential\_gen and joined\_gen are shown in \c
   joined\_gen & 3.9095 µs & 4.0460 µs & \color{red} -3.5\% \\ \hline 
   \end{tabular}
 
-  \caption{The comparative performance of composed generators across implementations and testing machines.}
+  \caption{Benchmarking results for compsoed generators.}{The comparative performance of composed generators across implementations and testing machines.}
   \label{0x375c}
 \end{table}
 
@@ -603,7 +603,7 @@ Inlining, sometimes called inline substitution, is the process of substituting f
   \includegraphics[scale=0.8]{relabeled-graphs/inline-1.png}
 \end{center}
 
-  \caption{The result of inlining both implementations of generator resume functions, conceptually. Inlining removes the .resume function call in both cases, but for the traditional implementation, doing so inlines more information that could be used for future optimizations. Note that because the flow machine .resume function is just another simple function call, the compiler should almost always decide to inline it.}
+  \caption{Inlining generator resume functions.}{The result of inlining both implementations of generator resume functions, conceptually. Inlining removes the .resume function call in both cases, but for the traditional implementation, doing so inlines more information that could be used for future optimizations. Note that because the flow machine .resume function is just another simple function call, the compiler should almost always decide to inline it.}
   \label{0xfbd3}
 \end{figure}
 
@@ -615,7 +615,7 @@ Constant folding, as well as constant propagation, is an optimization technique 
   \includegraphics[scale=0.48]{relabeled-graphs/figure 0xb348, senior thesis.png}
   \end{center}
 
-  \caption{The sequence of compiler optimizations that lead foldable\_gen (from section 5.3) to be drastically better when using the traditional implementation. After inlining, the flow machine implementation cannot be improved, but the traditional one can benefit from constant folding from outside the match/switch statement to inside of it.
+  \caption{Inlining foldable\_gen's resume function.}{The sequence of compiler optimizations that lead foldable\_gen (from section 5.3) to be drastically better when using the traditional implementation. After inlining, the flow machine implementation cannot be improved, but the traditional one can benefit from constant folding from outside the match/switch statement to inside of it.
   }
   \label{0xb348}
 \end{figure}

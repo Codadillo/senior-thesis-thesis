@@ -1,15 +1,15 @@
 # Fdb version 3
-["bibtex uctest"] 1686531481 "uctest.aux" "uctest.bbl" "uctest" 1686531486
+["bibtex uctest"] 1686531963 "uctest.aux" "uctest.bbl" "uctest" 1686531965
   "/usr/share/texlive/texmf-dist/bibtex/bst/base/plain.bst" 1292289607 20613 bd3fbfa9f64872b81ac57a0dd2ed855f ""
-  "uctest.aux" 1686531486 9543 d7a47f7e8f04e4297049c9cf85d7bc30 "pdflatex"
+  "uctest.aux" 1686531965 7831 8614fe44fe89d50c27b201c14f0b5845 "pdflatex"
   "uctest.bib" 1684985250 3312 1df256645158df1b3daa58ccb032fadd ""
   (generated)
   "uctest.bbl"
   "uctest.blg"
-["pdflatex"] 1686531485 "/home/leo/senior-thesis/ucscthesis/uctest.tex" "uctest.pdf" "uctest" 1686531486
+["pdflatex"] 1686531964 "/home/leo/senior-thesis/ucscthesis/uctest.tex" "uctest.pdf" "uctest" 1686531965
   "/dev/null" 1686516656 0 d41d8cd98f00b204e9800998ecf8427e ""
   "/etc/texmf/web2c/texmf.cnf" 1668991886 475 c0e671620eb5563b2130f56340a5fde8 ""
-  "/home/leo/senior-thesis/ucscthesis/uctest.tex" 1686531485 71886 5ec405ea601961c354f8aa3d0a83b373 ""
+  "/home/leo/senior-thesis/ucscthesis/uctest.tex" 1686531963 72501 96af7f7a79c138f8ed8ff873e089cae5 ""
   "/usr/share/texlive/texmf-dist/fonts/enc/dvips/base/8r.enc" 1165713224 4850 80dc9bab7f31fb78a000ccfed0e27cab ""
   "/usr/share/texlive/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/usr/share/texlive/texmf-dist/fonts/tfm/adobe/courier/pcrb7t.tfm" 1136768653 960 4ab65358b8406f30ef5496c8c096d22b ""
@@ -137,12 +137,12 @@
   "relabeled-graphs/local-interspersed-lines.png" 1686528358 66590 c8e52e95af65534423c2c2e78d0c8943 ""
   "ucscthesis.cls" 1684986116 42095 c331ec3b89fbd287ac5ba2e77ae1bc0b ""
   "uct11.clo" 1684985250 18168 63b59ebc6f0bf7aeecf8bcb0f0154078 ""
-  "uctest.aux" 1686531486 9543 d7a47f7e8f04e4297049c9cf85d7bc30 "pdflatex"
-  "uctest.bbl" 1686531481 49 0eba253fc001332e731e8aba3f23127b "bibtex uctest"
-  "uctest.lof" 1686531486 3105 e2811861d788ea0ae5b820ded2451793 "pdflatex"
-  "uctest.lot" 1686531486 650 ec7f781e5d1220e1d2edc6e2e7ef1d44 "pdflatex"
-  "uctest.tex" 1686531485 71886 5ec405ea601961c354f8aa3d0a83b373 ""
-  "uctest.toc" 1686531486 1615 e1c9c11241e321f5cee51ec99bf7e74a "pdflatex"
+  "uctest.aux" 1686531965 7831 8614fe44fe89d50c27b201c14f0b5845 "pdflatex"
+  "uctest.bbl" 1686531964 49 0eba253fc001332e731e8aba3f23127b "bibtex uctest"
+  "uctest.lof" 1686531965 1534 5e14edbc507f25875668b4112b8c0e9a "pdflatex"
+  "uctest.lot" 1686531965 511 9ddfb2fec7223ddf3d4b9294fb5a9f92 "pdflatex"
+  "uctest.tex" 1686531963 72501 96af7f7a79c138f8ed8ff873e089cae5 ""
+  "uctest.toc" 1686531965 1613 3630d8e228df954dcacbaea2aa6b1225 "pdflatex"
   (generated)
   "uctest.aux"
   "uctest.lof"
