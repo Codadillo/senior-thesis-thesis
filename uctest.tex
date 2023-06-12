@@ -30,7 +30,7 @@
 \usepackage{cleveref}
 \usepackage{subcaption}
 \usepackage{minted}
-\usemintedstyle{pastie}
+\usemintedstyle{manni}
 \setminted[]{
   linenos,  frame=lines,
 framesep=2mm,
@@ -118,7 +118,7 @@ let generator = move || {
 };    
   \end{minted}
 \end{center}
-  \caption{A simple IO-based coroutine.}{A simple coroutine (written in Rust) that reads from a file until it has read a 1 MB byte block, yielding whenever the operation would block so that the caller can do something useful in the meantime.}
+  \caption[A simple IO-based coroutine.]{A simple coroutine (written in Rust) that reads from a file until it has read a 1 MB byte block, yielding whenever the operation would block so that the caller can do something useful in the meantime.}
   \label{0x783a}
 \end{figure}
 
@@ -137,7 +137,7 @@ To expose stackless semicoroutines, C\#, Rust, and Python expose yield and async
 
 \begin{figure}[ht!]
 \begin{minted}{rust}
-// A simple generator and future in Rust
+// A Rust generator and future
 fn generator() -> impl Generator {
   yield some_operation();
   if condition() {
@@ -154,24 +154,24 @@ async fn future() -> impl Future {
 \end{minted}
 \begin{subfigure}[h]{0.5\linewidth}
 \begin{minted}{python}
-# A simple generator and future in Python
+# A Python generator and future 
 def generator():
     yield some_operation()
 
     if condition():
         yield another_operation()
 
-
 async def future():
     await some_future()
 
     if condition():
         await another_future()
+
   \end{minted}
 \end{subfigure}
 \begin{subfigure}[h]{0.5\linewidth}
   \begin{minted}{CSharp}
-// A simple generator and future in C#
+// A C# generator and future
 public IEnumerable<Output> Generator() {
     yield return some_operation();
     if (condition()) {
@@ -190,11 +190,11 @@ public static async Task Future() {
   \label{0x8aec}
 \end{figure}
 
-Beyond syntax and the semantics of that syntax, these languages need a way to execute generators. Python accomplishes this by treating generators as resumable functions, where it represents generators as objects that track where resumption should continue execution, as well as all the local variables of the function. Although this is a fairly transparent model, it depends upon the Python runtime. On the other hand, both C\# and Rust implement generators by compiling them to state machines. For each yield point, these languages create a new state in the generators' state machine that contains any locals that must persist across it. Then, the compiler transforms each yield into an assignment of the state machine's state (to whatever state corresponds to the next yield point) and a return. Thus, the state machine represents a generator in motion and its caller is responsible for owning it. The goal of the state machine transformation is to represent a generator in terms of language constructs that already exist while keeping the overhead as minimal as possible. Because Rust aspires to impose as little runtime overhead as possible and keep its abstractions zero-cost, we will focus on improving the performance of Rust's generators. For reference, the abstract interface for Rust's generators can be found in \cref{0x6b59}.
+Beyond syntax and the semantics of that syntax, these languages need a way to execute generators. Python accomplishes this by treating generators as resumable functions, where it represents generators as objects that track where resumption should continue execution, as well as all the local variables of the function. Although this is a fairly transparent model, it depends upon the Python runtime. On the other hand, both C\# and Rust implement generators by compiling them to state machines. For each yield point, these languages create a new state in the generators' state machine that contains any locals that must persist across it. Then, the compiler transforms each yield into an assignment of the state machine's state (to whatever state corresponds to the next yield point) and a return. Thus, the state machine represents a generator in motion and its caller is responsible for owning it. The goal of the state machine transformation is to represent a generator in terms of language constructs that already exist while keeping the overhead as minimal as possible. Because Rust aspires to impose as little runtime overhead as possible and keep its abstractions zero-cost, we will focus on improving the performance of Rust's generators. For reference, the abstract interface for Rust's generators is in \cref{0x6b59}.
 
 \begin{figure}
 \begin{minted}{rust}
-  // The generator trait.
+// The generator trait.
 // The R generic parameter is its resumption argument.
 pub trait Generator<R = ()> {
   // The type of the values yielded by the generator.
@@ -205,9 +205,12 @@ pub trait Generator<R = ()> {
   type Return;
 
 
-  // Resume the generator, executing all of its compute until the next yield point.
-  // Pin is used to ensure that Self does not get moved, allowing self-referentiality
-  // within the generator type. For simplicity, self is essentially just a mutable reference.
+  // Resume the generator, 
+  // executing it up until the next yield point.
+  // 
+  // Pin is used to ensure that Self does not get moved, 
+  // allowing self-referentiality within the generator type. 
+  // For simplicity, self is essentially just a mutable reference.
   fn resume(
       self: Pin<&mut Self>,
       arg: R
@@ -223,7 +226,7 @@ pub enum GeneratorState<Y, R> {
   Complete(R),
 }
 \end{minted}
-\caption{The Rust generator interface.}{The abstract generator interface which all Rust generators must implement.}
+\caption[The Rust generator interface.]{The abstract generator interface which all Rust generators must implement.}
 \label{0x6b59}
 \end{figure}
 
@@ -231,7 +234,7 @@ pub enum GeneratorState<Y, R> {
 
 In this section, we present the definition of flow machines as a specific implementation of state machines. Let $M$ be some state machine with states $S = \{s_1, s_2, …\}$, alphabet $\Sigma = \{\sigma_1, \sigma_2, … \}$, transition outputs $Y$, and transition function $\delta : S \times \Sigma \rightarrow S \times Y$. An implementation of $M$ consists of the data structure for encoding all $S$ and the specific procedure for executing $\delta$. To implement $M$, we define $T = \{ U_1, …, U_n \}$ as a finite set of types, collectively capable of representing all $s \in S$, as well as $\Delta_i : U_i \times \Sigma \rightarrow S \times Y$ such that $\Delta_i$ represents the transition function for just values $s \in S$ of type $U_i$. 
 
-The “traditional” implementation of state machines, such as the one currently in the Rust compiler for generators, describe the data structure for $M$ as an enum with one variant per $U_i$, i.e. the 2-tuple of type $(\mathbb{Z}, S)$ where the first element—called the discriminant—uniquely indicates the type of the second element. They then describe the specific procedure for executing $\delta$ as a switch statement on the discriminant, with the branch corresponding to the discriminant being $i$ executing $\Delta_i$ inline. In Rust, because match statements get compiled to C-like switch statements, we will roughly use the two interchangeably.
+The `traditional" implementation of state machines, such as the one currently in the Rust compiler for generators, describe the data structure for $M$ as an enum with one variant per $U_i$, i.e. the 2-tuple of type $(\mathbb{Z}, S)$ where the first element—called the discriminant—uniquely indicates the type of the second element. They then describe the specific procedure for executing $\delta$ as a switch statement on the discriminant, with the branch corresponding to the discriminant being $i$ executing $\Delta_i$ inline. In Rust, because match statements get compiled to C-like switch statements, we will roughly use the two interchangeably.
 
 Flow machines implement state machines slightly differently. They describe the data structure for $M$ as the 2-tuple of type $(P, S)$, where $P$ is the type of a function pointer to any $\Delta_i$. Like the discriminant before, the first element of this tuple uniquely describes the type of the second element using the one-to-one correspondence between $\Delta_i$ and $U_i$. Using this data representation, the specific procedure for executing $\delta$ is simply a call to the first element of the 2-tuple.
 
@@ -279,10 +282,37 @@ impl Generator<Sigma> for FlowMachineGenerator {
     }
 }
 \end{minted}
-  \caption{The traditional and flow machines state machine implementations.}{The traditional and flow machine implementations of state machines written in Rust pseudocode.}
+  \caption[The traditional and flow machines state machine implementations.]{The traditional and flow machine implementations of state machines written in Rust pseudocode.}
   \label{0x2fb1}
 \end{figure}
 
+
+While both implementations seem valid, our construction of state machines and their `implementations" may seem to have rough edges for those used to state machines in the abstract. But as we will show, the non-generalities in our definitions are reflective of the needs of generators and are the very reasons why flow machines effectively represent them. 
+
+In particular, it may seem strange that the two implementations of state machines do not exactly provide a way to procedurally execute $\delta$. Rather, they simply push that responsibility onto the $\Delta_i$ functions, adding a little bit of overhead (either the switch statement or the function pointer) for multiplexing between them. We use this construction because semantically, it is almost exactly the construction required for transforming user-written generators with yields into normal functions. Each suspension point is associated with some sequential procedure that should be completed on the next resumption, so dividing the transition function according to those procedures follows reasonably. Additionally, these procedures are opaque—unlike abstract state machines, they could execute arbitrary computations and even have unknowable side effects—so it is difficult to reasonably subdivide the transition function any further. 
+
+In a more general sense, the decomposability of $S$ into $T$ and $\delta$ into $\Delta_i$'s is one of the core properties that influence the applicability of flow machines. Not only must a meaningful partition of $S$ and $\delta$ be available, but it also must be difficult to decompose any further than that partition. For example, while many regexes and DFAs can certainly be decomposed meaningfully, there is likely still simpler inner control flow within each element of the decomposition that could be advantageously folded in with the outer control flow of its implementation. Any $\Delta_i$'s that one would construct for regexes and DFAs would be pure transition functions, so treating them as opaque makes even less sense. Put directly, many state machines, such as DFAs, could be directly represented as a table or efficient graph-like structures because they are not procedure-focused, whereas flow machines and generators are. 
+
+Although we have demonstrated why our definition of flow machines as an implementation of state machines is conducive to implementing generators, we have yet to demonstrate why they are any more conducive or efficient than the traditional implementation. The main improvement that flow machines provide is in decreasing the overhead required for resumption; they do not necessarily make the user-written procedures any faster. The machine code generated for switches, as are used in the traditional implementation, involves reading the discriminant, using it to index into a table of addresses, and then jumping to the element it extracts (i.e. it uses a jump table). On the other hand, flow machines eliminate this process entirely; resumption only requires reading the inner function pointer and calling it. Because the switch statement is also wrapped in a function, the set of instructions required to resume a flow machine is usually a strict subset of those required to resume the traditional state machine implementation. An illustration of this relationship is shown in figure 0x8d13, which compares the amd64 assembly for resuming both implementations.
+
+\begin{figure}
+\begin{minted}{asm}
+TRADITIONAL_RESUME:
+MOVZX   EAX, byte ptr [RDI + 0x18]      ; (1) Load in the discriminant
+LEA     RCX, [DAT_00146000]             ; (2) Determine where to jump based  
+                                        ;     on the jump table
+MOVSXD  RAX, dword ptr [RCX + RAX * 4]  ; (2)
+ADD     RAX, RCX                        ; (2)
+JMP     RAX                             ; (3) Jump to the correct point
+
+FLOW_MACHINE_RESUME:
+JMP qword ptr [RDI]                     ; (1) Load in the function pointer
+                                        ;     and jump to the correct point  
+\end{minted}
+
+\caption[The assembly for resuming generators.]{The amd64 assembly for resuming the traditional and flow machine implementations. As we can see, the traditional implementation requires multiple dereferences and a jump (in addition to some arithmetic), whereas flow machines only require a single dereference and jump.}
+\label{0x8d13}
+\end{figure}
 
 \chapter{The Rust Compiler}
 
@@ -317,11 +347,11 @@ The vast majority of this process can be re-used for implementing flow machines,
 
 Although these changes seem fairly straightforward, implementing them presented quite a few challenges. First of all, we need to change the layout of the generator to have an inner function pointer rather than a discriminant. This was not too difficult, but it did require tracking down where and how the outer structure of generators was calculated, which was not in the MIR pass, and modifying it to statically reserve space for the inner function pointer field. We also then had to modify the layout calculation in the main MIR pass to determine which field this was and access it correctly. 
 
-Second, we needed to change each generator's constructor to set this inner function pointer field to the one corresponding to the initial state of the generator. Generators are constructed inline, and the code for these constructors is created when lowering the THIR to MIR. Ideally, we could edit the lowering functionality to write the correct value to the inner function pointer field during construction, but because the inner resume functions are not created until later on during MIR transformation, the “correct value” does not exist yet. Furthermore, even if it did, the borrow checker has difficulties reasoning about the types of these function pointers, so we would prefer to perform the assignment later on anyways. Therefore, we introduce another MIR pass, run around the same time as our generator transformation, to patch every generator constructor with the correct inner resume pointer assignment.
+Second, we needed to change each generator's constructor to set this inner function pointer field to the one corresponding to the initial state of the generator. Generators are constructed inline, and the code for these constructors is created when lowering the THIR to MIR. Ideally, we could edit the lowering functionality to write the correct value to the inner function pointer field during construction, but because the inner resume functions are not created until later on during MIR transformation, the `correct value" does not exist yet. Furthermore, even if it did, the borrow checker has difficulties reasoning about the types of these function pointers, so we would prefer to perform the assignment later on anyways. Therefore, we introduce another MIR pass, run around the same time as our generator transformation, to patch every generator constructor with the correct inner resume pointer assignment.
 
 Finally, the largest challenge with implementing flow machines is our method's dependence on code injection. We need to be able to create new functions during our MIR pass, but unfortunately, the Rust compiler is simply not designed to allow fabricating new functions at the MIR level. MIR is a body-focused IR (with one body per function), so every pass takes in an MIR body and is expected to mutate it in isolation, while our MIR pass must take in an MIR body and produce multiple new interdependent MIR bodies. MIR exists transiently, only as the result of queries that are called as needed, so there is no global registry of MIR bodies that we can simply enter our new functions into for compilation. Even if we could produce multiple new MIR bodies associated with new unique identifiers, future compiler queries would expect other information to exist about these bodies at different levels. For example, because we are injecting new function calls into MIR, future compiler steps would call the fn\_sig query on those function calls to determine their signatures. The fn\_sig query calculates the signature of a function using its HIR representation, which would not exist for the functions that we spawned into existence at MIR level, so it would fail. 
 
-To bypass this limitation on creating new functions at MIR level, we will exploit the query system and its memoization. While the Rust compiler does not easily allow creating new functions at arbitrary points in the compiler, it does allow creating new unique identifiers for definitions (normally used when lowering the AST to HIR). Similarly, it also supports using “feedable” queries on newly created unique identifiers. A feedable query is a query where we can directly insert (or “feed”) an input-output pair into the memoization cache. If we feed the answer for a given identifier into the memoization cache of a query, then whenever that query is called for the identifier, the actual query will not be computed and the answer we fed will just be returned instead. 
+To bypass this limitation on creating new functions at MIR level, we will exploit the query system and its memoization. While the Rust compiler does not easily allow creating new functions at arbitrary points in the compiler, it does allow creating new unique identifiers for definitions (normally used when lowering the AST to HIR). Similarly, it also supports using `feedable" queries on newly created unique identifiers. A feedable query is a query where we can directly insert (or `feed") an input-output pair into the memoization cache. If we feed the answer for a given identifier into the memoization cache of a query, then whenever that query is called for the identifier, the actual query will not be computed and the answer we fed will just be returned instead. 
 
 Our plan is thus as follows. First, create new unique identifiers for our functions. Then, for every query that expects information about our functions to exist that does not, make that query feedable and manually insert the correct answer into the memoization cache for our new functions. For example, the fn\_sig query expects HIR to exist for our functions, and because obviously that HIR does not exist, we make the fn\_sig query feedable, calculate the expected signature of our new functions during our MIR pass, and feed it into the fn\_sig query for the identifier of our new function. After quite a bit of testing to track down which queries need to be fed for our new functions and feeding them with the correct answer as computed during our MIR pass, we are finally capable of creating new functions at the MIR level, albeit hackily.
 
@@ -344,7 +374,7 @@ With a functioning implementation of flow machines integrated into the Rust comp
   \end{tabular}
   \end{center}
 
-\caption{The specs of our two benchmarking machines.}{The specifications of the two benchmarking machines used for evaluating flow machines.}
+\caption[The specs of our two benchmarking machines.]{The specifications of the two benchmarking machines used for evaluating flow machines.}
 \label{0x7ae0}
 \end{table}
 
@@ -362,7 +392,7 @@ fn workload<G: Generator>(generator: G) -> G::Return {
 }
 \end{minted}
 
-  \caption{The benchmarking workload.}{The workload of one benchmark sample for a given benchmark. This code is simplified to remove peculiarities from the benchmarking setup and suite.}
+  \caption[The benchmarking workload.]{The workload of one benchmark sample for a given benchmark. This code is simplified to remove peculiarities from the benchmarking setup and suite.}
   \label{0xecbe}
 \end{figure}
 
@@ -380,7 +410,7 @@ In this set of benchmarks, we measure the impact of the number of distinct yield
 }
 \end{minted}
 
-\caption{A generator with many states.}{The form of the generators tested in section 5.1's benchmarks. A version of this generator was created and tested for each $i$ from 1 to 100.}
+\caption[A generator with many states.]{The form of the generators tested in section 5.1's benchmarks. A version of this generator was created and tested for each $i$ from 1 to 100.}
 \label{0x670e}
 \end{figure}
 
@@ -390,7 +420,7 @@ The results for these benchmarks on our two testing machines are depicted in \cr
 \includegraphics[scale=0.4]{relabeled-graphs/local-distinct-states-lines.png}
 \includegraphics[scale=0.4]{relabeled-graphs/dennard-distinct-states-lines.png}
 
-\caption{Benchmarking results for generators with many states.}{The relationship between the number of distinct yield points and the average execution time of a generator of only yields.}
+\caption[Benchmarking results for generators with many states.]{The relationship between the number of distinct yield points and the average execution time of a generator of only yields.}
 \label{0x9422}
 \end{figure}
 
@@ -419,7 +449,7 @@ fn yields_intermediate_gen(cycles: u64) -> impl Generator {
 }
 \end{minted}
 
-\caption{A generator with intermediate comute.}{A simple generator that alternates between yields and a scalable amount of intermediate compute. Note that we add in extra yield points to get this benchmark above the distinct state threshold found in section 5.1.}
+\caption[A generator with intermediate compute.]{A simple generator that alternates between yields and a scalable amount of intermediate compute. Note that we add in extra yield points to get this benchmark above the distinct state threshold found in section 5.1.}
 \label{0xd813}
 \end{figure}
 
@@ -432,7 +462,7 @@ The results for this set of benchmarks on our two testing machines are depicted 
 \includegraphics[scale=0.3]{relabeled-graphs/dennard-interspersed-lines.png}
 \end{center}
 
-\caption{Benchmarking results for generators with intermediate compute.}{The relationship between the amount of intermediate compute between yields and the average execution time of the generator depicted in \cref{0xd813}.}
+\caption[Benchmarking results for generators with intermediate compute.]{The relationship between the amount of intermediate compute between yields and the average execution time of the generator depicted in \cref{0xd813}.}
 \label{0xd7e5}
 \end{figure}
 
@@ -464,7 +494,7 @@ b64helper\_gen & 37.314 ns & 35.167 ns & \color{darkgreen} 5.7\% \\ \hline
 foldable\_gen & 3.0361 ns & 21.080 µs & \color{red} -694,211.8\% \\ \hline  
 \end{tabular}
 
-\caption{Benchmarking results for miscellaneous generators.}{The comparative performance of the two generator implementations across a variety of generators.}
+\caption[Benchmarking results for miscellaneous generators.]{The comparative performance of the two generator implementations across a variety of generators.}
 \label{0x449c}
 \end{table}
 
@@ -559,7 +589,7 @@ fn joined_gen(initial_state: u64) -> impl Generator {
   \end{minted}
   \end{subfigure}
 
-  \caption{Two generators composed of other generators.}{The two composed generators tested in this section. Each generator consists of propagating the resumptions of multiple inner generators.}
+  \caption[Two generators composed of other generators.]{The two composed generators tested in this section. Each generator consists of propagating the resumptions of multiple inner generators.}
   \label{0x6f9c}
 \end{figure}
 
@@ -581,7 +611,7 @@ The results of our benchmarks on sequential\_gen and joined\_gen are shown in \c
   joined\_gen & 3.9095 µs & 4.0460 µs & \color{red} -3.5\% \\ \hline 
   \end{tabular}
 
-  \caption{Benchmarking results for compsoed generators.}{The comparative performance of composed generators across implementations and testing machines.}
+  \caption[Benchmarking results for composed generators.]{The comparative performance of composed generators across implementations and testing machines.}
   \label{0x375c}
 \end{table}
 
@@ -603,7 +633,7 @@ Inlining, sometimes called inline substitution, is the process of substituting f
   \includegraphics[scale=0.8]{relabeled-graphs/inline-1.png}
 \end{center}
 
-  \caption{Inlining generator resume functions.}{The result of inlining both implementations of generator resume functions, conceptually. Inlining removes the .resume function call in both cases, but for the traditional implementation, doing so inlines more information that could be used for future optimizations. Note that because the flow machine .resume function is just another simple function call, the compiler should almost always decide to inline it.}
+  \caption[Inlining generator resume functions.]{The result of inlining both implementations of generator resume functions, conceptually. Inlining removes the .resume function call in both cases, but for the traditional implementation, doing so inlines more information that could be used for future optimizations. Note that because the flow machine .resume function is just another simple function call, the compiler should almost always decide to inline it.}
   \label{0xfbd3}
 \end{figure}
 
@@ -615,12 +645,12 @@ Constant folding, as well as constant propagation, is an optimization technique 
   \includegraphics[scale=0.48]{relabeled-graphs/figure 0xb348, senior thesis.png}
   \end{center}
 
-  \caption{Inlining foldable\_gen's resume function.}{The sequence of compiler optimizations that lead foldable\_gen (from section 5.3) to be drastically better when using the traditional implementation. After inlining, the flow machine implementation cannot be improved, but the traditional one can benefit from constant folding from outside the match/switch statement to inside of it.
+  \caption[Inlining foldable\_gen's resume function.]{The sequence of compiler optimizations that lead foldable\_gen (from section 5.3) to be drastically better when using the traditional implementation. After inlining, the flow machine implementation cannot be improved, but the traditional one can benefit from constant folding from outside the match/switch statement to inside of it.
   }
   \label{0xb348}
 \end{figure}
 
-Loop unrolling is one of the best-known compiler transforms on loops and optimizes loop-like control flow structures by duplicating the loop's body and adjusting the break condition accordingly. In doing so, loop unrolling decreases the number of tests and jumps required to execute the loop and also provides opportunities for future optimizations, such as constant folding, to consolidate the duplicated bodies similar to inlining. While loop unrolling does not interact specially with the internal structure of generator implementations, it is still important to consider because generators are commonly resumed in a loop. Specifically, when used as iterators, generators are commonly resumed until completion as we did when benchmarking (shown in \cref{0xecbe}). If there is no explicit relationship between each iteration of the loop and the next, it is unlikely that loop unrolling will process the traditional and flow machine implementations differently. But, if each iteration depends on the prior, loop unrolling could better optimize the traditional implementation because there is a simplifiable linear relationship between the duplicated bodies. The compiler could fold in the “output” of the prior loop body into the branches of the second body's switch statement in a similar fashion to \cref{0xb348}. In general, it is far more reasonable for the compiler to use information outside the switch statement to optimize its branches, but not the other way around. 
+Loop unrolling is one of the best-known compiler transforms on loops and optimizes loop-like control flow structures by duplicating the loop's body and adjusting the break condition accordingly. In doing so, loop unrolling decreases the number of tests and jumps required to execute the loop and also provides opportunities for future optimizations, such as constant folding, to consolidate the duplicated bodies similar to inlining. While loop unrolling does not interact specially with the internal structure of generator implementations, it is still important to consider because generators are commonly resumed in a loop. Specifically, when used as iterators, generators are commonly resumed until completion as we did when benchmarking (shown in \cref{0xecbe}). If there is no explicit relationship between each iteration of the loop and the next, it is unlikely that loop unrolling will process the traditional and flow machine implementations differently. But, if each iteration depends on the prior, loop unrolling could better optimize the traditional implementation because there is a simplifiable linear relationship between the duplicated bodies. The compiler could fold in the `output" of the prior loop body into the branches of the second body's switch statement in a similar fashion to \cref{0xb348}. In general, it is far more reasonable for the compiler to use information outside the switch statement to optimize its branches, but not the other way around. 
 
 The characteristics of loop unrolling and inlining are largely to blame for the differing performance characteristics of the composed generators of section 5.4. While compiler optimizations were equally successful across implementations of the sequential\_gen generator, they heavily favored the traditional implementation of the joined\_gen generator. In the case of sequential\_gen, each iteration of each loop is not dependent on the prior iteration, except within the generator's internal state. Thus, as discussed above, the compiler will not have exterior information to use to optimize the branches of the traditional implementation post-unrolling and post-inlining. In the case of joined\_gen, though, after the three resume calls in the main loop are inlined and unrolled, it can simplify across the switch statements of the traditional implementation in a way it cannot for flow machines. 
 
@@ -809,7 +839,7 @@ fn foldable_gen(mut octets: &mut Vec<u8>) -> impl Generator<u64> {
   }
 }
 \end{minted}
-  \caption{The Rust code for the b64helper\_gen generator.}
+  \caption{The Rust code for the foldable\_gen generator.}
 \end{figure}
 
 % %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
