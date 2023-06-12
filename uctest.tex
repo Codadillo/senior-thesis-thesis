@@ -468,15 +468,15 @@ foldable\_gen & 3.0361 ns & 21.080 µs & \color{red} -694,211.8\% \\ \hline
 \label{0x449c}
 \end{table}
 
-For completeness, we include the yields\_gen generator in this benchmark, which is approximately the generator used in section 5.2, but without any intermediate compute and with valueless yields. Its code can be found in appendix N. As expected, the flow machines implementation outperforms the traditional one. 
+For completeness, we include the yields\_gen generator in this benchmark, which is approximately the generator used in section 5.2, but without any intermediate compute and with valueless yields. Its code can be found in appendix A. As expected, the flow machines implementation outperforms the traditional one. 
 
-To represent generators that have complex and interdependent compute across yields, we also test the sorting\_gen and allocing\_gen generators. The sorting\_gen generator, whose code is in appendix N, creates a vector, fills it with elements using xorshift*, sorts it, and then finally returns it, yielding in between and during each step. The allocing\_gen generator, whose code can also be found in appendix N, does a somewhat arbitrary sequence of operations, interspersed with yields, on allocated objects, such as a vector, strings, and a box. While allocing\_gen does not accomplish anything meaningful, it tests flow machines on a generator that interacts with allocations, a very common form of relatively complex and interdependent operations. Given that the compiler actively seeks to optimize such optimizations well, this is an important test. As we can see in \cref{0x449c}, both sorting\_gen and allocing\_gen perform better when implemented with flow machines. 
+To represent generators that have complex and interdependent compute across yields, we also test the sorting\_gen and allocing\_gen generators. The sorting\_gen generator, whose code is in appendix A, creates a vector, fills it with elements using xorshift*, sorts it, and then finally returns it, yielding in between and during each step. The allocing\_gen generator, whose code can also be found in appendix A, does a somewhat arbitrary sequence of operations, interspersed with yields, on allocated objects, such as a vector, strings, and a box. While allocing\_gen does not accomplish anything meaningful, it tests flow machines on a generator that interacts with allocations, a very common form of relatively complex and interdependent operations. Given that the compiler actively seeks to optimize such optimizations well, this is an important test. As we can see in \cref{0x449c}, both sorting\_gen and allocing\_gen perform better when implemented with flow machines. 
 
-We would also like to assess generators whose primary purpose is to yield values in an iterator-like fashion. To do so, we test the collatz\_gen and sieve\_gen generators, which can both be found in appendix N. collatz\_gen takes in some initial integer $n$ and yields the integers in the Collatz sequence starting at $n$, returning once the sequence hits one. sieve\_gen takes in an initial integer $n$ and yields all primes less than or equal to $n$, computing them using a Sieve of Eratosthenes. Both of these generators perform better with flow machines generally, although sieve\_gen surprisingly performs worse on the AMD testing machine. The executed machine code is the same on both the Intel and AMD machines, so this discrepancy is again likely the result of architectural differences.
+We would also like to assess generators whose primary purpose is to yield values in an iterator-like fashion. To do so, we test the collatz\_gen and sieve\_gen generators, which can both be found in appendix A. collatz\_gen takes in some initial integer $n$ and yields the integers in the Collatz sequence starting at $n$, returning once the sequence hits one. sieve\_gen takes in an initial integer $n$ and yields all primes less than or equal to $n$, computing them using a Sieve of Eratosthenes. Both of these generators perform better with flow machines generally, although sieve\_gen surprisingly performs worse on the AMD testing machine. The executed machine code is the same on both the Intel and AMD machines, so this discrepancy is again likely the result of architectural differences.
 
-We also test the generator described in the original Rust design notes for generators. This generator, b64helper\_gen (code in appendix N), was intended to assist a streaming base64 encoder. At each resumption, it takes in a sextet, and as it receives enough sextets, it partially pushes them as octets to some output vector. As shown in \cref{0x449c}, the flow machine and traditional implementation for b64helper\_gen perform about the same on the Intel testing machine, with the flow machine implementation outperforming on the AMD machine.
+We also test the generator described in the original Rust design notes for generators. This generator, b64helper\_gen (code in appendix A), was intended to assist a streaming base64 encoder. At each resumption, it takes in a sextet, and as it receives enough sextets, it partially pushes them as octets to some output vector. As shown in \cref{0x449c}, the flow machine and traditional implementation for b64helper\_gen perform about the same on the Intel testing machine, with the flow machine implementation outperforming on the AMD machine.
 
-Finally, we have foldable\_gen, which perhaps has the most surprising performance comparison, where the flow machine implementation is almost two full orders of magnitude worse than the traditional one. This massive difference is not due to a bug, but rather, the compiler being able to perform constant folding and eliminate the bulk of the work that foldable\_gen performs. Specifically, foldable\_gen (code in appendix N) takes in an integer $n$ as its resume argument and always yields the $n$th Fibonacci number, and in our benchmarks, we pass the constant $n = 100$ into the generator. With the flow machine implementation, the compiler does perform constant folding and statically evaluates the 100th Fibonacci number, whereas it does under the traditional implementation. This benchmark was adversarially constructed to produce this outcome, but it still presents a valid result. A more detailed analysis of the interaction between flow machines and the optimizer is presented later in section 6.
+Finally, we have foldable\_gen, which perhaps has the most surprising performance comparison, where the flow machine implementation is almost two full orders of magnitude worse than the traditional one. This massive difference is not due to a bug, but rather, the compiler being able to perform constant folding and eliminate the bulk of the work that foldable\_gen performs. Specifically, foldable\_gen (code in appendix A) takes in an integer $n$ as its resume argument and always yields the $n$th Fibonacci number, and in our benchmarks, we pass the constant $n = 100$ into the generator. With the flow machine implementation, the compiler does perform constant folding and statically evaluates the 100th Fibonacci number, whereas it does under the traditional implementation. This benchmark was adversarially constructed to produce this outcome, but it still presents a valid result. A more detailed analysis of the interaction between flow machines and the optimizer is presented later in section 6.
 
 \section{Composed Generators}
 In addition to the generators we have tested thus far, we would also like to test the fairly common use case of composed generators. Composed generators are generators that contain and resume other generators, propagating the yields of the contained generators. We benchmark two such generators depicted in \cref{0x6f9c}: sequential\_gen, which steps through three different generators one by one, and joined\_gen, which instead yields the sum of the yields of the three generators. Conceptually, sequential\_gen composes generators from completion to completion, whereas joined\_gen composes generators from yield to yield. 
@@ -642,10 +642,175 @@ There are still a few open threads of research for implementing and using flow m
 Despite the many potential future research paths for flow machines and generators, we have presented a definition and functioning implementation of them into the Rust compiler, and through our benchmarks, we have demonstrated that the core primitive is faster than the traditional implementation.
 
 \appendix
-\chapter{Some Ancillary Stuff}
+\chapter{Rust Code for the Benchmarked Generators}
 
-Ancillary material should be put in appendices, which appear BEFORE the
-bibliography. 
+\begin{figure}
+\begin{minted}{rust}
+fn yields_gen() -> impl Generator {
+  || {
+      yield;
+
+      for _ in 0..50000 {
+          yield;
+          yield;
+          yield;
+      }
+  }
+}
+\end{minted}
+  \caption{The Rust code for the yields\_gen generator.}
+\end{figure}
+
+\begin{figure}
+  \begin{minted}{rust}
+fn sorting_gen() -> impl Generator {
+    move || {
+        let mut a = vec![];
+        yield;
+
+        let mut state = 1u64;
+        yield;
+
+        for _ in 0..1000 {
+            state ^= state >> 12;
+            state ^= state << 25;
+            state ^= state >> 27;
+            state *= 0x2545F4914F6CDD1D;
+            yield;
+
+            a.insert(0, state);
+            yield;
+        }
+
+        a.sort();
+        yield;
+
+        a
+    }
+}
+  \end{minted}
+    \caption{The Rust code for the sorting\_gen generator.}
+  \end{figure}
+
+  \begin{figure}
+    \begin{minted}{rust}
+fn allocing_gen() -> impl Generator {
+    let v = Box::new(3);
+    let mut c = vec![];
+    move || {
+        let mut a = vec![];
+        yield;
+
+        let mut state = 1u64;
+        yield;
+
+        for _ in 0..1000 {
+            state ^= state >> 12;
+            state ^= state << 25;
+            state ^= state >> 27;
+            state *= 0x2545F4914F6CDD1D;
+            yield;
+
+            a.insert(0, state);
+            yield;
+        }
+
+        a.sort();
+        yield;
+
+        a
+    }
+}
+    \end{minted}
+      \caption{The Rust code for the allocing\_gen generator.}
+    \end{figure}
+
+    \begin{figure}
+      \begin{minted}{rust}
+fn collatz_gen(mut n: u64) -> impl Generator {
+    move || {
+        let mut i = 0;
+        while n != 1 {
+            if n % 2 == 0 {
+                n = n / 2;
+            } else {
+                n = 3 * n + 1;
+            }
+
+            i += 1;
+            yield n;
+        }
+
+        i
+    }
+}
+      \end{minted}
+        \caption{The Rust code for the collatz\_gen generator.}
+      \end{figure}
+      \begin{figure}
+        \begin{minted}{rust}
+fn sieve_gen(mut n: u64) -> impl Generator {
+    move || {
+        if n < 2 {
+            return;
+        }
+
+        let mut sieve = vec![0xff; n / 8 + 1];
+
+        let max = (n as f64).sqrt() as usize;
+        for i in 2..=max {
+            if sieve[i / 8] & (1 << (i % 8)) > 0 {
+                yield i as u64;
+
+                for j in ((i * i)..=n).step_by(i) {
+                    sieve[j / 8] &= !(1 << (j % 8));
+                }
+            }
+        }
+
+        for i in (max + 1)..n {
+            if sieve[i / 8] & (1 << (i % 8)) > 0 {
+                yield i as u64;
+            }
+        }
+    }
+}
+        \end{minted}
+          \caption{The Rust code for the sieve\_gen generator.}
+        \end{figure}
+  
+\begin{figure}
+\begin{minted}{rust}
+fn b64helper_gen(mut octets: &mut Vec<u8>) -> impl Generator<u8> {
+    move |sextet: u8| {
+        let a = sextet; // witness a, b, and c sextets for later use
+        let b = yield;
+        octets.push(a << 2 | b >> 4); // aaaaaabb
+
+        let c = yield;
+        octets.push((b & 0b1111) << 4 | c >> 2); // bbbbcccc
+
+        let d = yield;
+        octets.push((c & 0b11) << 6 | d) // ccdddddd
+    }
+}
+\end{minted}
+  \caption{The Rust code for the b64helper\_gen generator.}
+\end{figure}
+
+
+\begin{figure}
+\begin{minted}{rust}
+fn foldable_gen(mut octets: &mut Vec<u8>) -> impl Generator<u64> {
+    move |mut n: u64| {
+        loop {
+            n = yield nth_fibonacci_number(n);
+        }
+  }
+}
+\end{minted}
+  \caption{The Rust code for the b64helper\_gen generator.}
+\end{figure}
 
 % %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % bibliography

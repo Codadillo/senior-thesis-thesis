@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.22 (TeX Live 2022/dev/Debian) (preloaded format=pdflatex 2022.12.13)  11 JUN 2023 18:06
+This is pdfTeX, Version 3.141592653-2.6-1.40.22 (TeX Live 2022/dev/Debian) (preloaded format=pdflatex 2022.12.13)  11 JUN 2023 18:21
 entering extended mode
  \write18 enabled.
  file:line:error style messages enabled.
@@ -470,19 +470,19 @@ LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <6> not available
 \tf@toc=\write5
 \openout5 = `uctest.toc'.
 
- [4] (./uctest.lof)
+ [4] (./uctest.lof [5
+
+])
 \tf@lof=\write6
 \openout6 = `uctest.lof'.
 
- [5
-
-] (./uctest.lot)
+ [6] (./uctest.lot)
 \tf@lot=\write7
 \openout7 = `uctest.lot'.
 
- [6
+ [7
 
-] [7] [8]
+] [8] [9]
 Chapter 1.
 [1
 
@@ -555,12 +555,12 @@ Underfull \hbox (badness 10000) in paragraph at lines 342--342
 \openout3 = `uctest.pyg'.
 
  (./_minted-uctest/A31956B001CACF13BE5EA55018883ED659FE0C6BAC5FD02BA03B3E47C0E6E5E1.pygtex)
-<relabeled-graphs/local-distinct-states-lines.png, id=117, 1014.189pt x 552.8655pt>
+<relabeled-graphs/local-distinct-states-lines.png, id=120, 1014.189pt x 552.8655pt>
 File: relabeled-graphs/local-distinct-states-lines.png Graphic file (type png)
 <use relabeled-graphs/local-distinct-states-lines.png>
 Package pdftex.def Info: relabeled-graphs/local-distinct-states-lines.png  used on input line 390.
 (pdftex.def)             Requested size: 405.66841pt x 221.14227pt.
-<relabeled-graphs/dennard-distinct-states-lines.png, id=119, 1017.20026pt x 557.6835pt>
+<relabeled-graphs/dennard-distinct-states-lines.png, id=122, 1017.20026pt x 557.6835pt>
 File: relabeled-graphs/dennard-distinct-states-lines.png Graphic file (type png)
 <use relabeled-graphs/dennard-distinct-states-lines.png>
 Package pdftex.def Info: relabeled-graphs/dennard-distinct-states-lines.png  used on input line 391.
@@ -574,12 +574,12 @@ Underfull \hbox (badness 10000) in paragraph at lines 390--392
 \openout3 = `uctest.pyg'.
 
  (./_minted-uctest/481F227F2112D02C15E4DB5EED475A7F59FE0C6BAC5FD02BA03B3E47C0E6E5E1.pygtex) [29]
-<relabeled-graphs/local-interspersed-lines.png, id=134, 1019.60925pt x 553.46774pt>
+<relabeled-graphs/local-interspersed-lines.png, id=137, 1019.60925pt x 553.46774pt>
 File: relabeled-graphs/local-interspersed-lines.png Graphic file (type png)
 <use relabeled-graphs/local-interspersed-lines.png>
 Package pdftex.def Info: relabeled-graphs/local-interspersed-lines.png  used on input line 431.
 (pdftex.def)             Requested size: 305.88513pt x 166.0416pt.
-<relabeled-graphs/dennard-interspersed-lines.png, id=135, 1019.007pt x 553.46774pt>
+<relabeled-graphs/dennard-interspersed-lines.png, id=138, 1019.007pt x 553.46774pt>
 File: relabeled-graphs/dennard-interspersed-lines.png Graphic file (type png)
 <use relabeled-graphs/dennard-interspersed-lines.png>
 Package pdftex.def Info: relabeled-graphs/dennard-interspersed-lines.png  used on input line 432.
@@ -610,13 +610,13 @@ Chapter 6.
 [37
 
 ]
-<relabeled-graphs/inline-1.png, id=161, 464.33475pt x 278.84175pt>
+<relabeled-graphs/inline-1.png, id=164, 464.33475pt x 278.84175pt>
 File: relabeled-graphs/inline-1.png Graphic file (type png)
 <use relabeled-graphs/inline-1.png>
 Package pdftex.def Info: relabeled-graphs/inline-1.png  used on input line 603.
 (pdftex.def)             Requested size: 371.46829pt x 223.07368pt.
  [38] [39 <./relabeled-graphs/inline-1.png>]
-<relabeled-graphs/figure 0xb348, senior thesis.png, id=169, 843.15pt x 962.59625pt>
+<relabeled-graphs/figure 0xb348, senior thesis.png, id=172, 843.15pt x 962.59625pt>
 File: relabeled-graphs/figure 0xb348, senior thesis.png Graphic file (type png)
 <use relabeled-graphs/figure 0xb348, senior thesis.png>
 Package pdftex.def Info: relabeled-graphs/figure 0xb348, senior thesis.png  used on input line 615.
@@ -631,31 +631,51 @@ Chapter 7.
 
 ] [45] [46]
 Appendix A.
-(./uctest.bbl [47
+\openout3 = `uctest.pyg'.
 
-]
+(./_minted-uctest/B32B82F33032CF639E7BE85292D442CE59FE0C6BAC5FD02BA03B3E47C0E6E5E1.pygtex)
+\openout3 = `uctest.pyg'.
+
+ (./_minted-uctest/866BA448AF1500CA5D33F676DBA4A58C59FE0C6BAC5FD02BA03B3E47C0E6E5E1.pygtex)
+\openout3 = `uctest.pyg'.
+
+ (./_minted-uctest/8BE05B3E435ECD6EB13B331CF5AD41D759FE0C6BAC5FD02BA03B3E47C0E6E5E1.pygtex)
+\openout3 = `uctest.pyg'.
+
+ (./_minted-uctest/80AA0506A254214670286104CE97687D59FE0C6BAC5FD02BA03B3E47C0E6E5E1.pygtex)
+\openout3 = `uctest.pyg'.
+
+ (./_minted-uctest/7257A12FC5BD50DC75E49F2825F1DF5359FE0C6BAC5FD02BA03B3E47C0E6E5E1.pygtex)
+\openout3 = `uctest.pyg'.
+
+ (./_minted-uctest/DBBD6E1F29D1B3FB3B8AEFDD4C9C1F9159FE0C6BAC5FD02BA03B3E47C0E6E5E1.pygtex)
+\openout3 = `uctest.pyg'.
+
+ (./_minted-uctest/D245590E50B237FC15B6B6EA7ECC65B959FE0C6BAC5FD02BA03B3E47C0E6E5E1.pygtex) (./uctest.bbl [47
+
+] [48] [49] [50] [51] [52] [53]
 
 LaTeX Warning: Empty `thebibliography' environment on input line 3.
 
-) [48
+) [54
 
 ] (./uctest.aux)
 runsystem(rm uctest.pyg)...executed.
 
  ) 
 Here is how much of TeX's memory you used:
- 10988 strings out of 478287
- 209996 string characters out of 5849288
- 546713 words of memory out of 5000000
- 28960 multiletter control sequences out of 15000+600000
+ 11030 strings out of 478287
+ 213545 string characters out of 5849288
+ 549224 words of memory out of 5000000
+ 28981 multiletter control sequences out of 15000+600000
  509618 words of font info for 115 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
  75i,10n,81p,1591b,767s stack positions out of 5000i,500n,10000p,200000b,80000s
 {/usr/share/texlive/texmf-dist/fonts/enc/dvips/base/8r.enc}</usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/symbols/msbm10.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/courier/ucrb8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/courier/ucrr8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/symbol/usyr.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmb8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmr8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmri8a.pfb>
-Output written on uctest.pdf (56 pages, 629571 bytes).
+Output written on uctest.pdf (63 pages, 639651 bytes).
 PDF statistics:
- 247 PDF objects out of 1000 (max. 8388607)
- 158 compressed objects within 2 object streams
+ 269 PDF objects out of 1000 (max. 8388607)
+ 173 compressed objects within 2 object streams
  0 named destinations out of 1000 (max. 500000)
  31 words of extra memory for PDF output out of 10000 (max. 10000000)
 

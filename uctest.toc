@@ -1,6 +1,6 @@
 \contentsline {chapter}{List of Figures}{v}{}%
-\contentsline {chapter}{List of Tables}{vi}{}%
-\contentsline {chapter}{Abstract}{vii}{}%
+\contentsline {chapter}{List of Tables}{vii}{}%
+\contentsline {chapter}{Abstract}{viii}{}%
 \contentsline {chapter}{\numberline {1}Introduction}{1}{}%
 \contentsline {chapter}{\numberline {2}Background}{5}{}%
 \contentsline {section}{\numberline {2.1}Coroutines}{5}{}%
@@ -20,5 +20,5 @@
 \contentsline {section}{\numberline {6.1}Specific Optimizations}{38}{}%
 \contentsline {section}{\numberline {6.2}Improving Optimizations}{42}{}%
 \contentsline {chapter}{\numberline {7}Conclusion}{44}{}%
-\contentsline {chapter}{\numberline {A}Some Ancillary Stuff}{47}{}%
-\contentsline {chapter}{Bibliography}{48}{}%
+\contentsline {chapter}{\numberline {A}Rust Code for the Benchmarked Generators}{47}{}%
+\contentsline {chapter}{Bibliography}{54}{}%
