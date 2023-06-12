@@ -1,3 +1,54 @@
-\begin{thebibliography}{}
+\begin{thebibliography}{1}
+
+\bibitem{StructuredProg}
+O.~J. Dahl, E.~W. Dijkstra, and C.~A.~R. Hoare, editors.
+\newblock {\em Structured Programming}.
+\newblock Academic Press Ltd., GBR, 1972.
+
+\bibitem{kotlin}
+Roman Elizarov, Mikhail Belyaev, Marat Akhin, and Ilmir Usmanov.
+\newblock Kotlin coroutines: Design and implementation.
+\newblock In {\em Proceedings of the 2021 ACM SIGPLAN International Symposium
+  on New Ideas, New Paradigms, and Reflections on Programming and Software},
+  Onward! 2021, page 68–84, New York, NY, USA, 2021. Association for
+  Computing Machinery.
+
+\bibitem{marlin}
+Christopher~D. Marlin.
+\newblock Coroutines: A programming methodology, a language design and an
+  implementation.
+\newblock 1980.
+
+\bibitem{xorshift}
+George Marsaglia.
+\newblock Xorshift rngs.
+\newblock {\em Journal of Statistical Software}, 8(14):1–6, 2003.
+
+\bibitem{revisiting}
+Ana L\'{u}cia~De Moura and Roberto Ierusalimschy.
+\newblock Revisiting coroutines.
+\newblock {\em ACM Trans. Program. Lang. Syst.}, 31(2), feb 2009.
+
+\bibitem{cppgens}
+G.~Nishanov and J.~Radigan.
+\newblock N4134: Resumable functions v.2.
+\newblock Technical report, ISO International Standard ISO/IEC, October 2014.
+
+\bibitem{rustgens}
+{The Rust Language Design Team}.
+\newblock Generalized coroutines.
+\newblock
+  https://lang-team.rust-lang.org/design\_notes/general\_coroutines.html.
+
+\bibitem{rustrepo}
+{The Rust Programming Language}.
+\newblock Rust.
+\newblock https://github.com/rust-lang/rust, 2023.
+
+\bibitem{EAC}
+Linda Torczon and Keith Cooper.
+\newblock {\em Engineering A Compiler}.
+\newblock Morgan Kaufmann Publishers Inc., San Francisco, CA, USA, 2nd edition,
+  2007.
 
 \end{thebibliography}

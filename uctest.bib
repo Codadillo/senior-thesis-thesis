@@ -2,141 +2,113 @@
 %% See accompanying LICENSE file for licensing, history, and copyright
 %% information.
 
-@BOOK{knuth:tex,
-	AUTHOR = "Donald E. Knuth",
-	TITLE = "The {\TeX} Book",
-	PUBLISHER = {Addison-Wesley},
-	YEAR = "1984",
-	ADDRESS = {Reading, Massachusetts},
-	NOTE = {Reprinted as Vol. A of {\it Computers \& Typesetting\/}, 1986}
+% .
+@book{EAC,
+	author = {Torczon, Linda and Cooper, Keith},
+	title = {Engineering A Compiler},
+	year = {2007},
+	isbn = {012088478X},
+	publisher = {Morgan Kaufmann Publishers Inc.},
+	address = {San Francisco, CA, USA},
+	edition = {2nd}
 }
 
-@BOOK{knuth:pgm,
-	AUTHOR = "Donald E. Knuth",
-	TITLE = "{\TeX}: The Program",
-	PUBLISHER = {Addison-Wesley},
-	YEAR = "1986",
-	VOLUME = {B},
-	SERIES = {Computers \& Typesetting},
-	ADDRESS = {Reading, Massachusetts}
+% .
+@book{StructuredProg,
+editor = {Dahl, O. J. and Dijkstra, E. W. and Hoare, C. A. R.},
+title = {Structured Programming},
+year = {1972},
+isbn = {0122005503},
+publisher = {Academic Press Ltd.},
+address = {GBR},
+abstract = {In recent years there has been an increasing interest in the art of computer programming, the conceptual tools available for the design of programs, and the prevention of programming oversights and error. The initial outstanding contribution to our understanding of this subject was made by E. W. Dijkstra, whose Notes on Structured Programming form the first and major section of this book. They clearly expound the reflections of a brilliant programmer on the methods which he has hitherto unconsciously applied; there can be no programmer of the present day who could not increase his skills by a study and conscious application of these principles.In the second monograph I have tried to describe how similar principles can be applied in the design of data structures. I have suggested that in analysing a problem and groping towards a solution, a programmer should take advantage of abstract concepts such as sets, sequences, and mappings; and judiciously postpone decisions on representation until he is constructing the more detailed code of the program. The monograph also describes a range of useful ideas for data representation, and suggests the criteria relevant for their selection.The third monograph provides a synthesis of the previous two, and expounds the close theoretical and practical connections between the design of data and the design of programs. It introduces useful additional methods for program and data structuring which may be unfamiliar to many programmers. The examples show that structured programming principles can be equally applied in "bottom-up" as in "top-down" program design. The original inspiration, insight, and all the examples were contributed by O.-J. Dahl; I have only assembled the material, and added some additional explanations where I found it difficult to understand.}
 }
 
-@TECHREPORT{knuth:web,
-	AUTHOR = {Donald E. Knuth},
-	TITLE = {The {WEB} System for Structured Documentation, Version 2.3},
-	INSTITUTION = {Computer Science Department, Stanford University},
-	YEAR = {1983},
-	NUMBER = {STAN-CS-83-980},
-	ADDRESS = {Stanford, California},
-	MONTH = Sep
+% .
+@article{xorshift, 
+ title={Xorshift RNGs},
+ volume={8},
+ url={https://www.jstatsoft.org/index.php/jss/article/view/v008i14},
+ doi={10.18637/jss.v008.i14},
+ abstract={Description of a class of simple, extremely fast random number generators (RNGs) with periods 2k - 1 for k = 32, 64, 96, 128, 160, 192. These RNGs seem to pass tests of randomness very well.},
+ number={14},
+ journal={Journal of Statistical Software},
+ author={Marsaglia, George},
+ year={2003},
+ pages={1–6}
 }
 
-@ARTICLE{knuth:lp,
-	AUTHOR = {Donald E. Knuth},
-	TITLE = {Literate Programming},
-	JOURNAL = {The Computer Journal},
-	YEAR = {1984},
-	VOLUME = {27},
-	NUMBER = {2},
-	PAGES = {97--111},
-	MONTH = May
+% .
+@techreport{cppgens,
+  title        = {N4134: Resumable Functions v.2},
+  author      = {G. Nishanov and J. Radigan},
+  institution =   {ISO International Standard ISO/IEC},
+  day = {10},
+  month = {October},
+  year        = {2014},
+  url         = {https://open-std.org/jtc1/sc22/wg21/docs/papers/2014/n4134.pdf}
 }
 
-@TECHREPORT{knuth:tor,
-	AUTHOR = {Donald E. Knuth},
-	TITLE = {A Torture Test for {\TeX}, Version 1.3},
-	INSTITUTION = {Computer Science Department, Stanford University},
-	YEAR = {1984},
-	NUMBER = {STAN-CS-84-1027},
-	ADDRESS = {Stanford, California},
-	MONTH = Nov
+% .
+@misc{rustgens,
+  author      = {{The Rust Language Design Team}},
+  institution = {Rust},
+  title       = {Generalized Coroutines},
+  howpublished = {https://lang-team.rust-lang.org/design\_notes/general\_coroutines.html}
 }
 
-@ARTICLE{furuta:pctex,
-	AUTHOR = "Richard K. Furuta and Pierre A. MacKay",
-	TITLE = "Two {\TeX} Implementations for the {IBM PC}",
-	JOURNAL = "Dr. Dobb's Journal",
-	YEAR = "1985",
-	VOLUME = "10",
-	NUMBER = "9",
-	PAGES = "80--91",
-	MONTH = Sep
+@misc{rustrepo,
+  author = {{The Rust Programming Language}},
+  title = {Rust},
+  year = {2023},
+  publisher = {GitHub},
+  journal = {GitHub repository},
+  howpublished = {https://github.com/rust-lang/rust},
 }
 
-@TECHREPORT{des:tex,
-	AUTHOR = {Jacques D{\'e}sarm{\'e}nien},
-	TITLE = {How to Run {\TeX} in French},
-	INSTITUTION = {Computer Science Department, Stanford University},
-	YEAR = {1984},
-	NUMBER = {SATN-CS-1013},
-	ADDRESS = {Stanford, California},
-	MONTH = Aug
+% .
+@article{revisiting,
+author = {Moura, Ana L\'{u}cia De and Ierusalimschy, Roberto},
+title = {Revisiting Coroutines},
+year = {2009},
+issue_date = {February 2009},
+publisher = {Association for Computing Machinery},
+address = {New York, NY, USA},
+volume = {31},
+number = {2},
+issn = {0164-0925},
+url = {https://doi.org/10.1145/1462166.1462167},
+doi = {10.1145/1462166.1462167},
+abstract = {This article advocates the revival of coroutines as a convenient general control abstraction. After proposing a new classification of coroutines, we introduce the concept of full asymmetric coroutines and provide a precise definition for it through an operational semantics. We then demonstrate that full coroutines have an expressive power equivalent to one-shot continuations and one-shot delimited continuations. We also show that full asymmetric coroutines and one-shot delimited continuations have many similarities, and therefore present comparable benefits. Nevertheless, coroutines are easier implemented and understood, especially in the realm of procedural languages.},
+journal = {ACM Trans. Program. Lang. Syst.},
+month = {feb},
+articleno = {6},
+numpages = {31},
+keywords = {multitasking, generators, Continuations}
 }
 
-@TECHREPORT{samuel:tex,
-	AUTHOR = "Arthur L. Samuel",
-	TITLE = "First Grade {\TeX}: A Beginner's {\TeX} Manual",
-	INSTITUTION = {Computer Science Department, Stanford University},
-	YEAR = "1983",
-	NUMBER = "SATN-CS-83-985",
-	ADDRESS = {Stanford, California},
-	MONTH = Nov
+@inproceedings{kotlin,
+author = {Elizarov, Roman and Belyaev, Mikhail and Akhin, Marat and Usmanov, Ilmir},
+title = {Kotlin Coroutines: Design and Implementation},
+year = {2021},
+isbn = {9781450391108},
+publisher = {Association for Computing Machinery},
+address = {New York, NY, USA},
+url = {https://doi.org/10.1145/3486607.3486751},
+doi = {10.1145/3486607.3486751},
+abstract = {Asynchronous programming is having its “renaissance” moment in recent years. Created in the 1980s, it was in use for quite some time, but with the advent of multi-core processors, it has been sidestepped by multi-threaded programming, which was (for a long time) the de facto standard of performing concurrent computations. However, since the 2000s, more and more programming languages have begun to include the support for asynchronous programming, some built around asynchronicity from the start, others including it later in their evolution. In this paper, we explore the design and implementation of asynchronous programming in Kotlin, a multiplatform programming language from JetBrains, which uses coroutines for asynchronicity. Kotlin provides a compact built-in API for coroutine support, thus giving a lot of implementation freedom to the developer; this flexibility allows to transparently support different flavours of asynchronous programming within the same language. We overview existing approaches to asynchronous programming, zoom in and talk about coroutines in detail, and describe how they are used in Kotlin as the basis for asynchronous computations. Along the way, we show the flexibility of Kotlin coroutines, highlight several existing problems with asynchronicity, how they are fixed or worked-around in Kotlin, and also mention future directions asynchronous programming might explore.},
+booktitle = {Proceedings of the 2021 ACM SIGPLAN International Symposium on New Ideas, New Paradigms, and Reflections on Programming and Software},
+pages = {68–84},
+numpages = {17},
+keywords = {continuations, language design, coroutines, asynchronous programming, Kotlin},
+location = {Chicago, IL, USA},
+series = {Onward! 2021}
 }
 
-@BOOK{lamport:latex,
-	AUTHOR = {Leslie Lamport},
-	TITLE = {{\LaTeX}: A Document Preparation System. User's Guide and
-		 Reference Manual},
-	PUBLISHER = {Addison-Wesley},
-	YEAR = {1986},
-	ADDRESS = {Reading, Massachusetts}
+@article{marlin,
+  author         = {Christopher D. Marlin},
+  editor         = {},
+  publisher      = {Springer},
+  title          = {Coroutines: A Programming Methodology, a Language Design and an Implementation},
+  year           = {1980}
 }
-
-@BOOK{spivak:ams,
-	AUTHOR = {Michael D. Spivak},
-	TITLE = {The Joy of {\TeX}},
-	PUBLISHER = {American Mathematical Society},
-	YEAR = {1985}
-}
-
-@MANUAL{patashnik:bibtex,
-	TITLE = "Bib{\TeX}ing",
-	AUTHOR = "Oren Patashnik",
-	ORGANIZATION = {Computer Science Department, Stanford University},
-	ADDRESS = {Stanford, California},
-	MONTH = jan,
-	YEAR = "1988",
-	NOTE = {Available in the Bib{\TeX} release}
-}
-
-@MANUAL{patashnik:bibhax,
-	TITLE = {Designing Bib{\TeX} Styles},
-	AUTHOR = {Oren Patashnik},
-	ORGANIZATION = {Computer Science Department, Stanford University},
-	MONTH = jan,
-	YEAR = {1988}
-}
-
-@ARTICLE{fuchs:dvi0,
-	AUTHOR = "David Fuchs",
-	TITLE = "The Format of {\TeX}'s {DVI} Files Version 1",
-	JOURNAL = "TUGboat",
-	YEAR = "1981",
-	VOLUME = "2",
-	NUMBER = "2",
-	PAGES = "12--16",
-	MONTH = Jul
-}
-
-@ARTICLE{fuchs:dvi,
-	AUTHOR = "David Fuchs",
-	TITLE = "Device Independent File Format",
-	JOURNAL = "TUGboat",
-	YEAR = "1982",
-	VOLUME = "3",
-	NUMBER = "2",
-	PAGES = "14--19",
-	MONTH = Oct
-}
-
-

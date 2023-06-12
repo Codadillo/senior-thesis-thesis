@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.22 (TeX Live 2022/dev/Debian) (preloaded format=pdflatex 2022.12.13)  11 JUN 2023 18:52
+This is pdfTeX, Version 3.141592653-2.6-1.40.22 (TeX Live 2022/dev/Debian) (preloaded format=pdflatex 2022.12.13)  11 JUN 2023 21:45
 entering extended mode
  \write18 enabled.
  file:line:error style messages enabled.
@@ -343,7 +343,14 @@ runsystem(rm uctest.aex)...executed.
 File: l3backend-pdftex.def 2022-01-12 L3 backend support: PDF output (pdfTeX)
 \l__color_backend_stack_int=\count310
 \l__pdf_internal_box=\box61
-) (./uctest.aux)
+) (./uctest.aux
+
+LaTeX Warning: Label `0x8d13' multiply defined.
+
+
+LaTeX Warning: Label `0x8d13@cref' multiply defined.
+
+)
 \openout1 = `uctest.aux'.
 
 LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 40.
@@ -540,101 +547,101 @@ LaTeX Warning: Float too large for page by 11.576pt on input line 287.
 [13] [14] [15]
 \openout3 = `uctest.pyg'.
 
- (./_minted-uctest/FB8E5988CFAB9BF37AB9CE317C22ADC072496074C452A3F8CE518ABCCBB938BA.pygtex) [16]
+ (./_minted-uctest/FB8E5988CFAB9BF37AB9CE317C22ADC072496074C452A3F8CE518ABCCBB938BA.pygtex) [16] [17]
 Chapter 4.
-[17
+[18
 
-] [18] [19] [20] [21] [22] [23] [24] [25]
+] [19] [20] [21] [22] [23] [24] [25] [26]
 Chapter 5.
 
-Underfull \hbox (badness 10000) in paragraph at lines 372--372
+Underfull \hbox (badness 10000) in paragraph at lines 378--378
 []\OT1/ptm/m/n/10.95 11th Gen In-tel(R)
  []
 
-[26
+[27
 
 ]
 \openout3 = `uctest.pyg'.
 
- (./_minted-uctest/AE9703CCC1DC756530234EFF9604F08B59FE0C6BAC5FD02BA03B3E47C0E6E5E1.pygtex) [27]
+ (./_minted-uctest/AE9703CCC1DC756530234EFF9604F08B59FE0C6BAC5FD02BA03B3E47C0E6E5E1.pygtex) [28]
 \openout3 = `uctest.pyg'.
 
  (./_minted-uctest/A31956B001CACF13BE5EA55018883ED659FE0C6BAC5FD02BA03B3E47C0E6E5E1.pygtex)
-<relabeled-graphs/local-distinct-states-lines.png, id=127, 1014.189pt x 552.8655pt>
+<relabeled-graphs/local-distinct-states-lines.png, id=131, 1014.189pt x 552.8655pt>
 File: relabeled-graphs/local-distinct-states-lines.png Graphic file (type png)
 <use relabeled-graphs/local-distinct-states-lines.png>
-Package pdftex.def Info: relabeled-graphs/local-distinct-states-lines.png  used on input line 420.
+Package pdftex.def Info: relabeled-graphs/local-distinct-states-lines.png  used on input line 426.
 (pdftex.def)             Requested size: 405.66841pt x 221.14227pt.
-<relabeled-graphs/dennard-distinct-states-lines.png, id=129, 1017.20026pt x 557.6835pt>
+<relabeled-graphs/dennard-distinct-states-lines.png, id=133, 1017.20026pt x 557.6835pt>
 File: relabeled-graphs/dennard-distinct-states-lines.png Graphic file (type png)
 <use relabeled-graphs/dennard-distinct-states-lines.png>
-Package pdftex.def Info: relabeled-graphs/dennard-distinct-states-lines.png  used on input line 421.
+Package pdftex.def Info: relabeled-graphs/dennard-distinct-states-lines.png  used on input line 427.
 (pdftex.def)             Requested size: 406.8729pt x 223.06944pt.
 
-Underfull \hbox (badness 10000) in paragraph at lines 420--422
+Underfull \hbox (badness 10000) in paragraph at lines 426--428
 [][]
  []
 
-[28] [29 <./relabeled-graphs/local-distinct-states-lines.png> <./relabeled-graphs/dennard-distinct-states-lines.png>] [30]
+[29] [30 <./relabeled-graphs/local-distinct-states-lines.png> <./relabeled-graphs/dennard-distinct-states-lines.png>] [31]
 \openout3 = `uctest.pyg'.
 
- (./_minted-uctest/481F227F2112D02C15E4DB5EED475A7F59FE0C6BAC5FD02BA03B3E47C0E6E5E1.pygtex) [31]
-<relabeled-graphs/local-interspersed-lines.png, id=144, 1019.60925pt x 553.46774pt>
+ (./_minted-uctest/481F227F2112D02C15E4DB5EED475A7F59FE0C6BAC5FD02BA03B3E47C0E6E5E1.pygtex) [32]
+<relabeled-graphs/local-interspersed-lines.png, id=147, 1019.60925pt x 553.46774pt>
 File: relabeled-graphs/local-interspersed-lines.png Graphic file (type png)
 <use relabeled-graphs/local-interspersed-lines.png>
-Package pdftex.def Info: relabeled-graphs/local-interspersed-lines.png  used on input line 461.
+Package pdftex.def Info: relabeled-graphs/local-interspersed-lines.png  used on input line 467.
 (pdftex.def)             Requested size: 305.88513pt x 166.0416pt.
-<relabeled-graphs/dennard-interspersed-lines.png, id=145, 1019.007pt x 553.46774pt>
+<relabeled-graphs/dennard-interspersed-lines.png, id=148, 1019.007pt x 553.46774pt>
 File: relabeled-graphs/dennard-interspersed-lines.png Graphic file (type png)
 <use relabeled-graphs/dennard-interspersed-lines.png>
-Package pdftex.def Info: relabeled-graphs/dennard-interspersed-lines.png  used on input line 462.
+Package pdftex.def Info: relabeled-graphs/dennard-interspersed-lines.png  used on input line 468.
 (pdftex.def)             Requested size: 305.70445pt x 166.0416pt.
- [32 <./relabeled-graphs/local-interspersed-lines.png> <./relabeled-graphs/dennard-interspersed-lines.png>]
-Overfull \hbox (20.11398pt too wide) in paragraph at lines 473--496
+ [33 <./relabeled-graphs/local-interspersed-lines.png> <./relabeled-graphs/dennard-interspersed-lines.png>]
+Overfull \hbox (20.11398pt too wide) in paragraph at lines 479--502
 [][] 
  []
 
-[33] [34] [35]
+[34] [35] [36]
 \openout3 = `uctest.pyg'.
 
  (./_minted-uctest/AAEEA65001220C23C0A368FECA1AFE4D59FE0C6BAC5FD02BA03B3E47C0E6E5E1.pygtex)
 \openout3 = `uctest.pyg'.
 
  (./_minted-uctest/116B9288E5F5F08356EF5B240844095A59FE0C6BAC5FD02BA03B3E47C0E6E5E1.pygtex)
-Overfull \hbox (2.08049pt too wide) in paragraph at lines 515--591
+Overfull \hbox (2.08049pt too wide) in paragraph at lines 521--597
 []$[]$ $[]$ 
  []
 
 
-Overfull \hbox (20.72684pt too wide) in paragraph at lines 600--613
+Overfull \hbox (20.72684pt too wide) in paragraph at lines 606--619
 [][] 
  []
 
-[36] [37]
+[37] [38]
 Chapter 6.
-[38
+[39
 
 ]
-<relabeled-graphs/inline-1.png, id=168, 464.33475pt x 278.84175pt>
+<relabeled-graphs/inline-1.png, id=171, 464.33475pt x 278.84175pt>
 File: relabeled-graphs/inline-1.png Graphic file (type png)
 <use relabeled-graphs/inline-1.png>
-Package pdftex.def Info: relabeled-graphs/inline-1.png  used on input line 633.
+Package pdftex.def Info: relabeled-graphs/inline-1.png  used on input line 639.
 (pdftex.def)             Requested size: 371.46829pt x 223.07368pt.
- [39] [40 <./relabeled-graphs/inline-1.png>]
-<relabeled-graphs/figure 0xb348, senior thesis.png, id=177, 843.15pt x 962.59625pt>
+ [40] [41 <./relabeled-graphs/inline-1.png>]
+<relabeled-graphs/figure 0xb348, senior thesis.png, id=181, 843.15pt x 962.59625pt>
 File: relabeled-graphs/figure 0xb348, senior thesis.png Graphic file (type png)
 <use relabeled-graphs/figure 0xb348, senior thesis.png>
-Package pdftex.def Info: relabeled-graphs/figure 0xb348, senior thesis.png  used on input line 645.
+Package pdftex.def Info: relabeled-graphs/figure 0xb348, senior thesis.png  used on input line 651.
 (pdftex.def)             Requested size: 404.7074pt x 462.04095pt.
 
 
-LaTeX Warning: Float too large for page by 5.64723pt on input line 651.
+LaTeX Warning: Float too large for page by 5.64723pt on input line 657.
 
-[41] [42 <./relabeled-graphs/figure 0xb348, senior thesis.png>] [43] [44]
+[42] [43 <./relabeled-graphs/figure 0xb348, senior thesis.png>] [44] [45]
 Chapter 7.
-[45
+[46
 
-] [46] [47]
+] [47] [48]
 Appendix A.
 \openout3 = `uctest.pyg'.
 
@@ -656,31 +663,30 @@ Appendix A.
  (./_minted-uctest/DBBD6E1F29D1B3FB3B8AEFDD4C9C1F9159FE0C6BAC5FD02BA03B3E47C0E6E5E1.pygtex)
 \openout3 = `uctest.pyg'.
 
- (./_minted-uctest/D245590E50B237FC15B6B6EA7ECC65B959FE0C6BAC5FD02BA03B3E47C0E6E5E1.pygtex) (./uctest.bbl [48
+ (./_minted-uctest/D245590E50B237FC15B6B6EA7ECC65B959FE0C6BAC5FD02BA03B3E47C0E6E5E1.pygtex) (./uctest.bbl [49
 
-] [49] [50] [51] [52] [53] [54]
-
-LaTeX Warning: Empty `thebibliography' environment on input line 3.
-
-) [55
+] [50] [51] [52] [53] [54] [55]) [56
 
 ] (./uctest.aux)
+
+LaTeX Warning: There were multiply-defined labels.
+
 runsystem(rm uctest.pyg)...executed.
 
  ) 
 Here is how much of TeX's memory you used:
- 11046 strings out of 478287
- 214208 string characters out of 5849288
- 554536 words of memory out of 5000000
- 28992 multiletter control sequences out of 15000+600000
- 510235 words of font info for 117 fonts, out of 8000000 for 9000
+ 11058 strings out of 478287
+ 214322 string characters out of 5849288
+ 554598 words of memory out of 5000000
+ 29004 multiletter control sequences out of 15000+600000
+ 510742 words of font info for 118 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 75i,10n,81p,1591b,768s stack positions out of 5000i,500n,10000p,200000b,80000s
+ 75i,10n,81p,1591b,765s stack positions out of 5000i,500n,10000p,200000b,80000s
 {/usr/share/texlive/texmf-dist/fonts/enc/dvips/base/8r.enc}</usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmmi10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmr10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/cm/cmsy10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/symbols/msbm10.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/courier/ucrb8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/courier/ucrr8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/courier/ucrro8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/symbol/usyr.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmb8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmr8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmri8a.pfb>
-Output written on uctest.pdf (64 pages, 656062 bytes).
+Output written on uctest.pdf (65 pages, 668008 bytes).
 PDF statistics:
- 277 PDF objects out of 1000 (max. 8388607)
- 178 compressed objects within 2 object streams
+ 280 PDF objects out of 1000 (max. 8388607)
+ 180 compressed objects within 2 object streams
  0 named destinations out of 1000 (max. 500000)
  31 words of extra memory for PDF output out of 10000 (max. 10000000)
 

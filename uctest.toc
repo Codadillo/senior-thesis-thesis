@@ -6,19 +6,19 @@
 \contentsline {section}{\numberline {2.1}Coroutines}{5}{}%
 \contentsline {section}{\numberline {2.2}Language Support for Coroutines}{7}{}%
 \contentsline {chapter}{\numberline {3}Flow Machines}{12}{}%
-\contentsline {chapter}{\numberline {4}The Rust Compiler}{17}{}%
-\contentsline {section}{\numberline {4.1}Intermediate Representations}{17}{}%
-\contentsline {section}{\numberline {4.2}The Query System}{19}{}%
-\contentsline {section}{\numberline {4.3}The Generator Transform}{21}{}%
-\contentsline {section}{\numberline {4.4}Implementing Flow Machines}{22}{}%
-\contentsline {chapter}{\numberline {5}Experimental Evaluation}{26}{}%
-\contentsline {section}{\numberline {5.1}Generators with increasingly more yield points}{28}{}%
-\contentsline {section}{\numberline {5.2}Generators with intermediate compute per resumption}{31}{}%
-\contentsline {section}{\numberline {5.3}Miscellaneous generators}{33}{}%
-\contentsline {section}{\numberline {5.4}Composed Generators}{36}{}%
-\contentsline {chapter}{\numberline {6}Transparency to the Compiler}{38}{}%
-\contentsline {section}{\numberline {6.1}Specific Optimizations}{39}{}%
-\contentsline {section}{\numberline {6.2}Improving Optimizations}{43}{}%
-\contentsline {chapter}{\numberline {7}Conclusion}{45}{}%
-\contentsline {chapter}{\numberline {A}Rust Code for the Benchmarked Generators}{48}{}%
-\contentsline {chapter}{Bibliography}{55}{}%
+\contentsline {chapter}{\numberline {4}The Rust Compiler}{18}{}%
+\contentsline {section}{\numberline {4.1}Intermediate Representations}{18}{}%
+\contentsline {section}{\numberline {4.2}The Query System}{20}{}%
+\contentsline {section}{\numberline {4.3}The Generator Transform}{22}{}%
+\contentsline {section}{\numberline {4.4}Implementing Flow Machines}{23}{}%
+\contentsline {chapter}{\numberline {5}Experimental Evaluation}{27}{}%
+\contentsline {section}{\numberline {5.1}Generators with increasingly more yield points}{29}{}%
+\contentsline {section}{\numberline {5.2}Generators with intermediate compute per resumption}{32}{}%
+\contentsline {section}{\numberline {5.3}Miscellaneous generators}{34}{}%
+\contentsline {section}{\numberline {5.4}Composed Generators}{37}{}%
+\contentsline {chapter}{\numberline {6}Transparency to the Compiler}{39}{}%
+\contentsline {section}{\numberline {6.1}Specific Optimizations}{40}{}%
+\contentsline {section}{\numberline {6.2}Improving Optimizations}{45}{}%
+\contentsline {chapter}{\numberline {7}Conclusion}{46}{}%
+\contentsline {chapter}{\numberline {A}Rust Code for the Benchmarked Generators}{49}{}%
+\contentsline {chapter}{Bibliography}{56}{}%
