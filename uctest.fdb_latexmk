@@ -1,15 +1,15 @@
 # Fdb version 3
-["bibtex uctest"] 1686545139 "uctest.aux" "uctest.bbl" "uctest" 1686545140
+["bibtex uctest"] 1686604009 "uctest.aux" "uctest.bbl" "uctest" 1686604661
   "/usr/share/texlive/texmf-dist/bibtex/bst/base/plain.bst" 1292289607 20613 bd3fbfa9f64872b81ac57a0dd2ed855f ""
-  "uctest.aux" 1686545140 10210 27adc684e35100a7c1449d57eff2fee6 "pdflatex"
+  "uctest.aux" 1686604661 10232 0319e4d8d4428ed159ee9a06acf413fc "pdflatex"
   "uctest.bib" 1686544774 7241 8afc0495a37aba6a5392a64bf5525732 ""
   (generated)
   "uctest.bbl"
   "uctest.blg"
-["pdflatex"] 1686545139 "/home/leo/senior-thesis/ucscthesis/uctest.tex" "uctest.pdf" "uctest" 1686545140
+["pdflatex"] 1686604660 "/home/leo/senior-thesis/ucscthesis/uctest.tex" "uctest.pdf" "uctest" 1686604661
   "/dev/null" 1686516656 0 d41d8cd98f00b204e9800998ecf8427e ""
   "/etc/texmf/web2c/texmf.cnf" 1668991886 475 c0e671620eb5563b2130f56340a5fde8 ""
-  "/home/leo/senior-thesis/ucscthesis/uctest.tex" 1686545137 82822 faf48a9ca04e1f6038c28456c6d274da ""
+  "/home/leo/senior-thesis/ucscthesis/uctest.tex" 1686604659 83234 7e0f5664706e87dcbd01c8b16f411a91 ""
   "/usr/share/texlive/texmf-dist/fonts/enc/dvips/base/8r.enc" 1165713224 4850 80dc9bab7f31fb78a000ccfed0e27cab ""
   "/usr/share/texlive/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/usr/share/texlive/texmf-dist/fonts/tfm/adobe/courier/pcrb7t.tfm" 1136768653 960 4ab65358b8406f30ef5496c8c096d22b ""
@@ -30,8 +30,10 @@
   "/usr/share/texlive/texmf-dist/fonts/tfm/adobe/times/zpzccmry.tfm" 1136768653 1592 9cf7d6bd275cdad1ddc3affbde20c2cc ""
   "/usr/share/texlive/texmf-dist/fonts/tfm/adobe/zapfchan/pzcmi8r.tfm" 1136768653 3520 74c182562270529cb43f51d7c7d9f1d9 ""
   "/usr/share/texlive/texmf-dist/fonts/tfm/public/amsfonts/symbols/msam10.tfm" 1246382020 916 f87d7c45f9c908e672703b83b72241a3 ""
+  "/usr/share/texlive/texmf-dist/fonts/tfm/public/amsfonts/symbols/msam5.tfm" 1246382020 924 9904cf1d39e9767e7a3622f2a125a565 ""
   "/usr/share/texlive/texmf-dist/fonts/tfm/public/amsfonts/symbols/msam7.tfm" 1246382020 928 2dc8d444221b7a635bb58038579b861a ""
   "/usr/share/texlive/texmf-dist/fonts/tfm/public/amsfonts/symbols/msbm10.tfm" 1246382020 908 2921f8a10601f252058503cc6570e581 ""
+  "/usr/share/texlive/texmf-dist/fonts/tfm/public/amsfonts/symbols/msbm5.tfm" 1246382020 940 75ac932a52f80982a9f8ea75d03a34cf ""
   "/usr/share/texlive/texmf-dist/fonts/tfm/public/amsfonts/symbols/msbm7.tfm" 1246382020 940 228d6584342e91276bf566bcf9716b83 ""
   "/usr/share/texlive/texmf-dist/fonts/tfm/public/cm/cmmi10.tfm" 1136768653 1528 abec98dbc43e172678c11b3b9031252a ""
   "/usr/share/texlive/texmf-dist/fonts/tfm/public/cm/cmr10.tfm" 1136768653 1296 45809c5a464d5f32c8f98ba97c1bb47f ""
@@ -139,7 +141,7 @@
   "_minted-uctest/B0DCC708DC78FB0C886CC1048925D3A559FE0C6BAC5FD02BA03B3E47C0E6E5E1.pygtex" 1686526251 3169 9961d7fb9c312c78459df49fb5b22b1d ""
   "_minted-uctest/B32B82F33032CF639E7BE85292D442CE59FE0C6BAC5FD02BA03B3E47C0E6E5E1.pygtex" 1686532473 703 24e143242c9a5e49cad8771aeecd2b7f ""
   "_minted-uctest/D245590E50B237FC15B6B6EA7ECC65B959FE0C6BAC5FD02BA03B3E47C0E6E5E1.pygtex" 1686532903 880 cdfe7be990960d90f27f8c5cd1615862 ""
-  "_minted-uctest/DBBD6E1F29D1B3FB3B8AEFDD4C9C1F9159FE0C6BAC5FD02BA03B3E47C0E6E5E1.pygtex" 1686532879 2070 a63c94344833357a52ccb86330736472 ""
+  "_minted-uctest/DBBD6E1F29D1B3FB3B8AEFDD4C9C1F9159FE0C6BAC5FD02BA03B3E47C0E6E5E1.pygtex" 1686603932 2070 a63c94344833357a52ccb86330736472 ""
   "_minted-uctest/FB8E5988CFAB9BF37AB9CE317C22ADC072496074C452A3F8CE518ABCCBB938BA.pygtex" 1686534642 1516 ebc9df9ba0327f549fef6d10c344d095 ""
   "_minted-uctest/manni.pygstyle" 1686534938 6543 10bad7a1dc452c67575db85caa1b923f ""
   "relabeled-graphs/dennard-distinct-states-lines.png" 1686528242 101707 f6a442652aade7cce1ba02932e4bf6e6 ""
@@ -150,12 +152,12 @@
   "relabeled-graphs/local-interspersed-lines.png" 1686528358 66590 c8e52e95af65534423c2c2e78d0c8943 ""
   "ucscthesis.cls" 1684986116 42095 c331ec3b89fbd287ac5ba2e77ae1bc0b ""
   "uct11.clo" 1684985250 18168 63b59ebc6f0bf7aeecf8bcb0f0154078 ""
-  "uctest.aux" 1686545140 10210 27adc684e35100a7c1449d57eff2fee6 "pdflatex"
-  "uctest.bbl" 1686545139 1687 daa0ddcb740ecf8e40868e8837643d29 "bibtex uctest"
-  "uctest.lof" 1686545140 2380 9cc04507d16d080e4fcf5c6022262d2a "pdflatex"
-  "uctest.lot" 1686545140 490 c718363d853f0c270b3d5ae9aceaead1 "pdflatex"
-  "uctest.tex" 1686545137 82822 faf48a9ca04e1f6038c28456c6d274da ""
-  "uctest.toc" 1686545140 1635 c2567c64f9de4d7c1ae7aca187db89a6 "pdflatex"
+  "uctest.aux" 1686604661 10232 0319e4d8d4428ed159ee9a06acf413fc "pdflatex"
+  "uctest.bbl" 1686604009 1687 daa0ddcb740ecf8e40868e8837643d29 "bibtex uctest"
+  "uctest.lof" 1686604661 2484 e354c5df3e8e16e03cca55d78d0b4a64 "pdflatex"
+  "uctest.lot" 1686604661 490 78b915274aae5a3a1fea4165934b0110 "pdflatex"
+  "uctest.tex" 1686604659 83234 7e0f5664706e87dcbd01c8b16f411a91 ""
+  "uctest.toc" 1686604661 1635 4aed3fda52ab4048bdfecb6ca43f703a "pdflatex"
   (generated)
   "uctest.aux"
   "uctest.lof"

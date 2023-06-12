@@ -1,7 +1,7 @@
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \contentsline {figure}{\numberline {2.1}{\ignorespaces A simple IO-based coroutine.}}{6}{}%
-\contentsline {figure}{\numberline {2.2}{\ignorespaces A basic generator and future written in Rust, Python, and C\#.\relax }}{10}{}%
+\contentsline {figure}{\numberline {2.2}{\ignorespaces A basic generator and future written in Rust, Python, and C\#, demonstrating their similar syntax and the convergence of these high-level languages' design decisions.\relax }}{10}{}%
 \contentsline {figure}{\numberline {2.3}{\ignorespaces The Rust generator interface.}}{11}{}%
 \addvspace {10\p@ }
 \contentsline {figure}{\numberline {3.1}{\ignorespaces The traditional and flow machines state machine implementations.}}{14}{}%
@@ -13,16 +13,16 @@
 \contentsline {figure}{\numberline {5.3}{\ignorespaces Benchmarking results for generators with many states.}}{30}{}%
 \contentsline {figure}{\numberline {5.4}{\ignorespaces A generator with intermediate compute.}}{32}{}%
 \contentsline {figure}{\numberline {5.5}{\ignorespaces Benchmarking results for generators with intermediate compute.}}{33}{}%
-\contentsline {figure}{\numberline {5.6}{\ignorespaces Two generators composed of other generators.}}{38}{}%
+\contentsline {figure}{\numberline {5.6}{\ignorespaces Two generators composed of other generators.}}{37}{}%
 \addvspace {10\p@ }
 \contentsline {figure}{\numberline {6.1}{\ignorespaces Inlining generator resume functions.}}{41}{}%
 \contentsline {figure}{\numberline {6.2}{\ignorespaces Inlining foldable\_gen's resume function.}}{43}{}%
 \addvspace {10\p@ }
 \addvspace {10\p@ }
 \contentsline {figure}{\numberline {A.1}{\ignorespaces The Rust code for the yields\_gen generator.\relax }}{50}{}%
-\contentsline {figure}{\numberline {A.2}{\ignorespaces The Rust code for the sorting\_gen generator.\relax }}{51}{}%
-\contentsline {figure}{\numberline {A.3}{\ignorespaces The Rust code for the allocing\_gen generator.\relax }}{52}{}%
-\contentsline {figure}{\numberline {A.4}{\ignorespaces The Rust code for the collatz\_gen generator.\relax }}{53}{}%
-\contentsline {figure}{\numberline {A.5}{\ignorespaces The Rust code for the sieve\_gen generator.\relax }}{54}{}%
-\contentsline {figure}{\numberline {A.6}{\ignorespaces The Rust code for the b64helper\_gen generator.\relax }}{55}{}%
-\contentsline {figure}{\numberline {A.7}{\ignorespaces The Rust code for the foldable\_gen generator.\relax }}{55}{}%
+\contentsline {figure}{\numberline {A.2}{\ignorespaces The Rust code for the sorting\_gen generator.\relax }}{50}{}%
+\contentsline {figure}{\numberline {A.3}{\ignorespaces The Rust code for the allocing\_gen generator.\relax }}{51}{}%
+\contentsline {figure}{\numberline {A.4}{\ignorespaces The Rust code for the collatz\_gen generator.\relax }}{52}{}%
+\contentsline {figure}{\numberline {A.5}{\ignorespaces The Rust code for the sieve\_gen generator.\relax }}{53}{}%
+\contentsline {figure}{\numberline {A.6}{\ignorespaces The Rust code for the b64helper\_gen generator.\relax }}{54}{}%
+\contentsline {figure}{\numberline {A.7}{\ignorespaces The Rust code for the foldable\_gen generator.\relax }}{54}{}%

@@ -21,4 +21,4 @@
 \contentsline {section}{\numberline {6.2}Improving Optimizations}{45}{}%
 \contentsline {chapter}{\numberline {7}Conclusion}{46}{}%
 \contentsline {chapter}{\numberline {A}Rust Code for the Benchmarked Generators}{49}{}%
-\contentsline {chapter}{Bibliography}{56}{}%
+\contentsline {chapter}{Bibliography}{55}{}%
