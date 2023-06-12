@@ -1,0 +1,15 @@
+\begin{Verbatim}[commandchars=\\\{\}]
+\PYG{c+c1}{\PYGZsh{} A simple generator and future in Python}
+\PYG{k}{def} \PYG{n+nf}{generator}\PYG{p}{():}
+    \PYG{k}{yield} \PYG{n}{some\PYGZus{}operation}\PYG{p}{()}
+
+    \PYG{k}{if} \PYG{n}{condition}\PYG{p}{():}
+        \PYG{k}{yield} \PYG{n}{another\PYGZus{}operation}\PYG{p}{()}
+
+
+\PYG{k}{async} \PYG{k}{def} \PYG{n+nf}{future}\PYG{p}{():}
+    \PYG{k}{await} \PYG{n}{some\PYGZus{}future}\PYG{p}{()}
+
+    \PYG{k}{if} \PYG{n}{condition}\PYG{p}{():}
+        \PYG{k}{await} \PYG{n}{another\PYGZus{}future}\PYG{p}{()}
+\end{Verbatim}

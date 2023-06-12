@@ -13,15 +13,19 @@
 \def\dsp{\def\baselinestretch{2.0}\large\normalsize}
 \dsp
 
+
 % 2010june01 sol katzman:
 % package geometry should override the various margin settings from .clo and .cls
 % and also eliminates issues where the default papersize is A4
 \usepackage[letterpaper, left=1.5in, right=1.25in, top=1.25in, bottom=1.25in, includefoot]{geometry}
 % Use PostScript fonts as required by UCSC Dissertation Preparation Guidelines
 \usepackage{pslatex}
+\usepackage{graphicx}
 
 \usepackage{amsmath}
 \usepackage{amssymb}
+
+\usepackage[dvipsnames]{xcolor}
 
 \usepackage{cleveref}
 \usepackage{subcaption}
@@ -34,6 +38,9 @@ baselinestretch=1.2,
 fontsize=\footnotesize}
 
 \begin{document}
+
+\definecolor{darkgreen}{RGB}{75, 176, 31}
+
 
 % Declarations for Front Matter
 
@@ -111,7 +118,7 @@ let generator = move || {
 };    
   \end{minted}
 \end{center}
-  \caption{A simple coroutine (written in Rust) that reads from a file until it has read a 1 MB byte block, yielding whenever the operation would block so that the caller can do something useful in the meantime. }
+  \caption{A simple coroutine (written in Rust) that reads from a file until it has read a 1 MB byte block, yielding whenever the operation would block so that the caller can do something useful in the meantime.}
   \label{0x783a}
 \end{figure}
 
@@ -281,7 +288,358 @@ impl Generator<Sigma> for FlowMachineGenerator {
 
 To integrate flow machines into the Rust compiler, we must first understand the compiler's structure and where and how it transforms generators into state machines. 
 
+\section{Intermediate Representations}
+Generally speaking, the Rust compiler acts on five different intermediate representations, the AST, HIR, THIR, MIR, and LLVM IR. To compile a crate (a single Rust executable or a library), the compiler first lexes and parses the source files for that crate, producing its AST. This step, as well as the AST itself, is less important for our purposes and is mostly used just to construct the next intermediate representation, the HIR. 
+
+HIR, or the High-level Intermediate Representation, is produced almost immediately from the AST and is a more specialized version of it. It still represents a program as a tree-like structure but with a few modifications. First, when lowering the AST to HIR, simple language constructs are transformed into more primitive constructs. For example, for and while loops are transformed into normal loops. Second, the HIR is better structured for access by the rest of the compiler. So, the HIR introduces unique identifiers for important items, such as functions, closures, and constant definitions, and constructs a map from those identifiers to the HIR for their items, among other properties. The HIR and this map persist until compilation is complete so that future steps and passes can access it. HIR is one of the most important IRs of the Rust compiler and is used for type-checking, trait-solving, and generally just representing useful information about a program.
+
+After the HIR is constructed it is lowered into THIR, or Typed HIR. THIR, as the name suggests, represents the program in a high-level manner, but with all the inferences and constraints produced by type-checking on the MIR made explicit. Additionally, THIR is less geared towards arbitrary access of program information and more toward representing a program as its executable parts. THIR is written in terms of executable units, such as function bodies and constant initializers, without standalone type definitions. While those executable units and all their component expressions and statements are typed, the actual definitions of things like structs remain in the HIR. THIR exists only transiently during compilation, as it is constructed as the product of type-checking and immediately consumed to produce MIR, the next IR. 
+
+MIR, or the Mid-level Intermediate Representation, is the final intermediate representation unique to the Rust compiler. Like THIR, MIR represents a Rust program in terms of executable bodies, but unlike THIR, MIR presents a drastically simplified version of bodies. Although longer lasting, MIR is transient like THIR and is constructed on a per-body basis as needed. Each body is constructed in terms of basic blocks of statements, together representing the control flow graph of the function that produced it. MIR removes as many language constructs as possible, such as loops and if statements, and splits nested expressions into sequences of simpler statements. Given its simplicity, MIR is used for some of the most important steps of the Rust compiler including borrow checker as well as a variety of optimization and transformation passes. Once these passes have been run, MIR is lowered to LLVM IR which is then passed to LLVM to finish compilation and produce compiled binaries.
+
+
+\section{The Query System}
+With a basic understanding of the intermediate representations of the Rust compiler, we can move on to describing how the Rust compiler drives compilation. Rather than being written as a series of passes, most of the Rust compiler is written as a set of interdependent, memoized queries. Queries are essentially functions that exist in the global context of the compiler, each serving some small or large purpose. For example, the fn\_sig query serves a small purpose: it takes in the unique identifier for a function and returns its signature. On the other hand, the optimized\_mir query serves a large purpose: it takes in the unique identifier for an MIR body (usually a function id) and returns the optimized MIR for that identifier. In either case, these queries likely need to call other queries. The optimized\_mir query might need to call the optimized\_mir query for other bodies when doing an inlining pass, for example. Going even further back, it may need to call the mir\_built query to build the unoptimized MIR that it will optimize, which may then call the thir\_body query to produce the THIR from which to construct the unoptimized MIR, and so on. 
+
+The core upsides of the query system are its demand-driven style and memoization. After a call to a given query with a given input (usually the identifier for an item), the output will be cached in the global context so that future calls to the same query are essentially free. This allows the compiler to be written in a recursive and unconstrained manner. When a given query depends on information from the rest of the compiler, such as one of the IR representations of an item, it simply calls the query corresponding to that information and can expect it to succeed regardless of whether that information has already been derived. Memoization keeps this recursion relatively fast, while the recursion allows the compiler to express complex dependencies between its parts. Furthermore, the query system allows for incremental compilation. Outputs of queries are cached to disk between compilations of a crate for reuse by future compilations. Hopefully, small changes in the code only invalidate a small subset of those cached outputs, resulting in less redundant re-compilation. 
+
+The query system and its recursive and interdependent nature still have their downsides, though. Primarily, despite all queries technically having access to all other queries, not all queries can necessarily be called at any time. Some queries, such as the thir\_body query, cannot be called for a certain input after a certain point in the compiler because their output will have been fully consumed. Sometimes one still needs to reason about the dependencies between queries and their order of execution, which is somewhat of a departure from the intended demand-driven and flexible style of the query system. Similarly, the entire compiler cannot be described by the query system and still explicitly follows sequential passes. For example, HIR is not constructed as a query, but instead all at once and globally for a given crate, and neither is LLVM IR. Not only does this lose out on the benefits of automatic memoization, but it also can make it more difficult to reason about the relationship between IRs that are transiently produced as parts of queries and those that are not.
+
+
+\section{The Generator Transform}
+To implement flow machines into the Rust compiler, we must know how it currently transforms programmer-written generators into state machines. While most syntax sugar and language constructs are lowered early on in the compiler, ideally during HIR construction but sometimes during MIR construction, generators are not. Instead, yield points and generators are transformed as a single MIR pass, as MIR is the best suited IR of the compiler for acting on executable bodies. Until this pass, yields are treated as a first-class construct by the MIR, which although not entirely ideal, is necessary. The generator transform is dependent on the borrow checker as well as flow analysis, which are both MIR-level operations as it most directly represents the control flow graph of a function. The generator transform needs to understand what variables are live across yield points and what must be stored inside the memory layout of the constructed state machine. 
+
+This transform is therefore responsible not just for transforming yields into state transitions, but also for constructing the layout of the generator and storing the state that needs to persist. It accomplishes this all as one pass that approximately executes the following steps. First, it does some simple setup to calculate the types relevant to the generator, such as its input and return type. Second, it traverses the MIR body, using marker statements left behind from the borrow checker to determine which local variables are live across suspension points. Third, it uses this information to compute the layout of the generator. Roughly, this step entails producing the enum that stores all fields live across yields. Fourth, it uses the generator layout to rewrite all accesses to local variables that are live across yields into accesses of the corresponding fields on the generator. It also rewrites all yield points as updates to the state and generator discriminant followed by a return, recording at which basic block to resume from after each yield. Fifth and finally, it inserts a switch statement at the start of the resume function that switches on the generator's discriminant and jumps to the correct resumption point, as calculated by the prior step.
+
+
+\section{Implementing Flow Machines}
+The vast majority of this process can be re-used for implementing flow machines, with only a few primary differences. During step four, once the starting basic block of each generator state (i.e. where to resume when in a given state) is calculated, we would like to create a new function whose body runs from that basic block on. In other words, we would like to extract the procedure associated with resuming at a given state into its own function. Then, also during step four, we would like to convert assignments to the discriminant of our generator to assignments to the inner function pointer. Finally, during step five, we simply replace the entire resume function with a call to the inner function pointer, rather than a switch amongst the starting basic blocks of each state. 
+
+Although these changes seem fairly straightforward, implementing them presented quite a few challenges. First of all, we need to change the layout of the generator to have an inner function pointer rather than a discriminant. This was not too difficult, but it did require tracking down where and how the outer structure of generators was calculated, which was not in the MIR pass, and modifying it to statically reserve space for the inner function pointer field. We also then had to modify the layout calculation in the main MIR pass to determine which field this was and access it correctly. 
+
+Second, we needed to change each generator's constructor to set this inner function pointer field to the one corresponding to the initial state of the generator. Generators are constructed inline, and the code for these constructors is created when lowering the THIR to MIR. Ideally, we could edit the lowering functionality to write the correct value to the inner function pointer field during construction, but because the inner resume functions are not created until later on during MIR transformation, the “correct value” does not exist yet. Furthermore, even if it did, the borrow checker has difficulties reasoning about the types of these function pointers, so we would prefer to perform the assignment later on anyways. Therefore, we introduce another MIR pass, run around the same time as our generator transformation, to patch every generator constructor with the correct inner resume pointer assignment.
+
+Finally, the largest challenge with implementing flow machines is our method's dependence on code injection. We need to be able to create new functions during our MIR pass, but unfortunately, the Rust compiler is simply not designed to allow fabricating new functions at the MIR level. MIR is a body-focused IR (with one body per function), so every pass takes in an MIR body and is expected to mutate it in isolation, while our MIR pass must take in an MIR body and produce multiple new interdependent MIR bodies. MIR exists transiently, only as the result of queries that are called as needed, so there is no global registry of MIR bodies that we can simply enter our new functions into for compilation. Even if we could produce multiple new MIR bodies associated with new unique identifiers, future compiler queries would expect other information to exist about these bodies at different levels. For example, because we are injecting new function calls into MIR, future compiler steps would call the fn\_sig query on those function calls to determine their signatures. The fn\_sig query calculates the signature of a function using its HIR representation, which would not exist for the functions that we spawned into existence at MIR level, so it would fail. 
+
+To bypass this limitation on creating new functions at MIR level, we will exploit the query system and its memoization. While the Rust compiler does not easily allow creating new functions at arbitrary points in the compiler, it does allow creating new unique identifiers for definitions (normally used when lowering the AST to HIR). Similarly, it also supports using “feedable” queries on newly created unique identifiers. A feedable query is a query where we can directly insert (or “feed”) an input-output pair into the memoization cache. If we feed the answer for a given identifier into the memoization cache of a query, then whenever that query is called for the identifier, the actual query will not be computed and the answer we fed will just be returned instead. 
+
+Our plan is thus as follows. First, create new unique identifiers for our functions. Then, for every query that expects information about our functions to exist that does not, make that query feedable and manually insert the correct answer into the memoization cache for our new functions. For example, the fn\_sig query expects HIR to exist for our functions, and because obviously that HIR does not exist, we make the fn\_sig query feedable, calculate the expected signature of our new functions during our MIR pass, and feed it into the fn\_sig query for the identifier of our new function. After quite a bit of testing to track down which queries need to be fed for our new functions and feeding them with the correct answer as computed during our MIR pass, we are finally capable of creating new functions at the MIR level, albeit hackily.
+
+With all the tools now available to construct flow machines during an MIR pass, we can follow the modifications to the current transformation procedure that we described earlier. We construct a function for each continuation state, replace the generator discriminant with an inner function pointer, fill in the bodies of our newly constructed functions, and replace the outer resume function using a switch with a call to the inner resume function pointer. 
+
+\chapter{Experimental Evaluation}
+
+With a functioning implementation of flow machines integrated into the Rust compiler, we can now experimentally compare the traditional implementation (which is currently deployed in the compiler) with the flow machine implementation. For each comparison, we take a programmer-written generator (written using yields), transform it using both the traditional and flow machine implementations, and then benchmark the outputs of those transformations against each other. To keep these comparisons fair, we compile both transformations using the same version of the Rust compiler, multiplexing between the two implementations based on a built-in attribute applied to the programmer-written generator. Furthermore, we perform our benchmarks using the Criterion micro-benchmarking framework, which handles data collection and statistical analysis. We also run each benchmark on two different machines, one with an AMD processor and one with an Intel, with specifications outlined in \cref{0x7ae0}.
+
+\begin{table}
+  \begin{center}
+  \begin{tabular}{ |c|c|p{0.25\textwidth}|c|c|c| } 
+    \hline
+    \textbf{Manufacturer} & \textbf{Arch} & \textbf{Model Name} & \textbf{CPU MHz} & \textbf{L1 Line} & \textbf{L1d} (total) \\
+    \hline
+    AMD & x86-64 & AMD EPYC 7452 32-Core Processor & 3350 MHz & 64 B & 2 MiB \\
+    \hline
+    Intel & x86-64 & 11th Gen Intel(R) Core(TM) i7-11800H & 2300 MHz & 64 B & 384 KiB \\
+    \hline
+  \end{tabular}
+  \end{center}
+
+\caption{The specifications of the two benchmarking machines used for evaluating flow machines.}
+\label{0x7ae0}
+\end{table}
+
+In this section, we explore the performance following generators: generators with increasingly more distinct yield points, a yield heavy generator with simple compute per resumption, some more complex generators with non-trivial dependencies across yield points (including a canonical example of a generator from the original Rust generator design notes), and two generators composed of other generators. In any case, our benchmarks consist of measuring the execution time of resuming the generator from its unresumed state to completion, as depicted in \cref{0xecbe}. Note that we pass the generator into the benchmarked function opaquely, so the compiler cannot use any knowledge about the initial state of the generator to subvert our benchmarks.
+
+\begin{figure}
+\begin{minted}{rust}
+fn workload<G: Generator>(generator: G) -> G::Return {
+    loop {
+        match Pin::new(&mut generator).resume(()) {
+            GeneratorState::Yielded(y) => {},
+            GeneratorState::Complete(r) => return r,
+        }
+    }
+}
+\end{minted}
+
+  \caption{The workload of one benchmark sample for a given benchmark. This code is simplified to remove peculiarities from the benchmarking setup and suite.}
+  \label{0xecbe}
+\end{figure}
+
+\section{Generators with increasingly more yield points}
+
+In this set of benchmarks, we measure the impact of the number of distinct yield points on generator performance. To do so, we test a sequence of 100 generators where the $i$th generator simply consists of $i$ yield statements, as shown in \cref{0x670e}. Each yield statement yields a different constant value so that the compiler keeps the statements distinct rather than deduplicating them. 
+
+\begin{figure}
+\begin{minted}{rust}
+|| {
+    yield 1;
+    yield 2;
+    ...
+    yield i;
+}
+\end{minted}
+
+\caption{The form of the generators tested in section 5.1's benchmarks. A version of this generator was created and tested for each $i$ from 1 to 100.}
+\label{0x670e}
+\end{figure}
+
+The results for these benchmarks on our two testing machines are depicted in \cref{0x9422}. Despite the noise, the more distinct yield points, the faster flow machines are compared to the traditional implementation. The relative speed gains on the Intel machine seem to scale linearly with the number of yield points, which aligns with the naive expectation that flow machines strictly reduce resumption time by a fixed amount. With more yield points and thus more resumptions, we get a linear performance gain of this fixed amount per yield point. 
+
+\begin{figure}
+\includegraphics[scale=0.4]{relabeled-graphs/local-distinct-states-lines.png}
+\includegraphics[scale=0.4]{relabeled-graphs/dennard-distinct-states-lines.png}
+
+\caption{The relationship between the number of distinct yield points and the average execution time of a generator of only yields.}
+\label{0x9422}
+\end{figure}
+
+On the AMD machine, although flow machines still on average outperform the traditional implementation, the gap between the two is thinner and we see a clear discontinuity at around 50 yield statements. This disparity between the two testing machines is particularly interesting, as per manual inspection they are running the same assembly. Therefore, we conclude that the performance characteristics of flow machines are non-trivially dependent on computer architecture. Because the main difference between flow machines and the traditional implementation is their control flow, perhaps the difference is the result of better branch prediction and pipelining on the AMD machine. The AMD machine also has significantly more cache, which could play a factor.
+
+Despite the differences across the testing machines, both graphs indicate that flow machines perform worse than the traditional implementation when the number of distinct yield statements is around three or less. This worse performance is not the product of benchmarking noise or architectural peculiarities, though. Instead, the answer lies in how the switch statements, which are used by the traditional implementation, are compiled. In section 3, we asserted that flow machines are faster because virtual function calls can outperform the jump tables emitted by switch statements. While this remains true, when the number of branches of a switch statement is sufficiently low, the compiler may opt not to use a jump table and instead use much quicker control flow, such as that of a single if statement. So, when the number of possible states for our generator (recall that we have one branch per state and one additional state per yield point) is below a certain threshold, the traditional implementation is favorable to flow machines. This downside to flow machines is not too significant, as the threshold is both consistent, so we could simply multiplex between the two implementations based on the number of states, which is statically known. Because the threshold is also low (per our results, around three yield points) many generators will still exceed it and prefer flow machines.
+
+\section{Generators with intermediate compute per resumption}
+In this round of benchmarks, we test a simple generator that yields within a loop, performing some simple computation each iteration between suspensions, as shown in \cref{0xd813}. When collecting our data, the cost of the compute procedure is scaled linearly to measure the impact of having a higher proportion of generator resumption be user-written compute. To keep the test simple, our intermediate calculates the next $n$ terms of the Fibonacci sequence, where $n$ is the value we scale in our benchmarks.
+
+\begin{figure}
+\begin{minted}{rust}
+fn yields_intermediate_gen(cycles: u64) -> impl Generator {
+  move || {
+      let mut last_fib_nums = (0, 1);
+      yield last_fib_nums.0;
+
+
+      for _ in 0..50000 {
+          last_fib_nums = compute_nth_fib_nums(last_fib_nums, cycles);
+          yield last_fib_nums.0;
+          yield last_fib_nums.1;
+          yield last_fib_nums.0 * last_fib_nums.1;
+      }
+  }
+}
+\end{minted}
+
+\caption{A simple generator that alternates between yields and a scalable amount of intermediate compute. Note that we add in extra yield points to get this benchmark above the distinct state threshold found in section 5.1.}
+\label{0xd813}
+\end{figure}
+
+The results for this set of benchmarks on our two testing machines are depicted in \cref{0xd7e5}. In both cases, we see that the flow machine implementation outperforms the traditional implementation currently in the Rust compiler. While the exact shape of the curve is a little nonlinear on the AMD testing machine, likely due to performance discontinuities from the architecture, the nanosecond difference between the two implementations remains roughly constant on either machine. This consistency is entirely compliant with our expectations for flow machines, as we only expect them to speed up the compiler-added resumption overhead, not the overhead of the user-written resume procedures run between yields. 
+
+\begin{figure}
+
+\begin{center}
+\includegraphics[scale=0.3]{relabeled-graphs/local-interspersed-lines.png}
+\includegraphics[scale=0.3]{relabeled-graphs/dennard-interspersed-lines.png}
+\end{center}
+
+\caption{The relationship between the amount of intermediate compute between yields and the average execution time of the generator depicted in \cref{0xd813}.}
+\label{0xd7e5}
+\end{figure}
+
+\section{Miscellaneous generators}
+In this subsection, we benchmark a miscellaneous and diverse set of generators to more thoroughly test flow machines. Because we only do one-to-one comparisons of each generator between its traditional and flow machine implementations here, we average more samples and trials than the previous benchmarks to amortize the impact of noise. The results of these comparisons are shown in \cref{0x449c}.
+
+\begin{table}
+\begin{tabular}{|c|p{0.29\textwidth}|p{0.29\textwidth}|p{0.2\textwidth}|}
+  \hline
+  \multicolumn{4}{|c|}{\textbf{Intel Machine}} \\
+\hline
+\textbf{Generator} & \textbf{Average Execution Time:\newline Traditional} & \textbf{Average Execution Time: Flow Machines} & \textbf{Percent \newline Improvement} \\ 
+\hline
+yields\_gen & 320.97 µs & 303.16 µs & \color{darkgreen}5.5\% \\ \hline
+sorting\_gen & 82.221 µs & 75.841 µs & \color{darkgreen} 7.8\% \\ \hline 
+allocing\_gen & 76.770 µs & 70.632 µs & \color{darkgreen} 8.0\% \\ \hline 
+collatz\_gen & 276.51 ns & 269.99 ns & \color{darkgreen} 2.4\% \\ \hline 
+sieve\_gen & 4.0799 µs & 3.9598 µs & \color{darkgreen} 2.9\% \\ \hline 
+b64helper\_gen & 32.248 ns & 31.751 ns & \color{darkgreen} 1.5\% \\ \hline 
+foldable\_gen & 2.1430 ns & 18.338 µs & \color{red} -855,616.3\% \\ \hline 
+\multicolumn{4}{|c|}{\textbf{AMD Machine}} \\
+\hline
+yields\_gen & 425.81 µs & 331.48 µs & \color{darkgreen} 22.5\% \\ \hline 
+sorting\_gen & 76.042 µs & 74.577 µs & \color{darkgreen} 1.9\% \\ \hline 
+allocing\_gen & 94.777 µs & 93.963 µs & \color{darkgreen} 0.8\% \\ \hline 
+collatz\_gen & 406.41 ns & 361.88 ns & \color{darkgreen} 11.0\% \\ \hline 
+sieve\_gen & 3.6759 µs & 3.7131 µs & \color{red} -0.1\% \\ \hline 
+b64helper\_gen & 37.314 ns & 35.167 ns & \color{darkgreen} 5.7\% \\ \hline 
+foldable\_gen & 3.0361 ns & 21.080 µs & \color{red} -694,211.8\% \\ \hline  
+\end{tabular}
+
+\caption{The comparative performance of the two generator implementations across a variety of generators.}
+\label{0x449c}
+\end{table}
+
+For completeness, we include the yields\_gen generator in this benchmark, which is approximately the generator used in section 5.2, but without any intermediate compute and with valueless yields. Its code can be found in appendix N. As expected, the flow machines implementation outperforms the traditional one. 
+
+To represent generators that have complex and interdependent compute across yields, we also test the sorting\_gen and allocing\_gen generators. The sorting\_gen generator, whose code is in appendix N, creates a vector, fills it with elements using xorshift*, sorts it, and then finally returns it, yielding in between and during each step. The allocing\_gen generator, whose code can also be found in appendix N, does a somewhat arbitrary sequence of operations, interspersed with yields, on allocated objects, such as a vector, strings, and a box. While allocing\_gen does not accomplish anything meaningful, it tests flow machines on a generator that interacts with allocations, a very common form of relatively complex and interdependent operations. Given that the compiler actively seeks to optimize such optimizations well, this is an important test. As we can see in \cref{0x449c}, both sorting\_gen and allocing\_gen perform better when implemented with flow machines. 
+
+We would also like to assess generators whose primary purpose is to yield values in an iterator-like fashion. To do so, we test the collatz\_gen and sieve\_gen generators, which can both be found in appendix N. collatz\_gen takes in some initial integer $n$ and yields the integers in the Collatz sequence starting at $n$, returning once the sequence hits one. sieve\_gen takes in an initial integer $n$ and yields all primes less than or equal to $n$, computing them using a Sieve of Eratosthenes. Both of these generators perform better with flow machines generally, although sieve\_gen surprisingly performs worse on the AMD testing machine. The executed machine code is the same on both the Intel and AMD machines, so this discrepancy is again likely the result of architectural differences.
+
+We also test the generator described in the original Rust design notes for generators. This generator, b64helper\_gen (code in appendix N), was intended to assist a streaming base64 encoder. At each resumption, it takes in a sextet, and as it receives enough sextets, it partially pushes them as octets to some output vector. As shown in \cref{0x449c}, the flow machine and traditional implementation for b64helper\_gen perform about the same on the Intel testing machine, with the flow machine implementation outperforming on the AMD machine.
+
+Finally, we have foldable\_gen, which perhaps has the most surprising performance comparison, where the flow machine implementation is almost two full orders of magnitude worse than the traditional one. This massive difference is not due to a bug, but rather, the compiler being able to perform constant folding and eliminate the bulk of the work that foldable\_gen performs. Specifically, foldable\_gen (code in appendix N) takes in an integer $n$ as its resume argument and always yields the $n$th Fibonacci number, and in our benchmarks, we pass the constant $n = 100$ into the generator. With the flow machine implementation, the compiler does perform constant folding and statically evaluates the 100th Fibonacci number, whereas it does under the traditional implementation. This benchmark was adversarially constructed to produce this outcome, but it still presents a valid result. A more detailed analysis of the interaction between flow machines and the optimizer is presented later in section 6.
+
+\section{Composed Generators}
+In addition to the generators we have tested thus far, we would also like to test the fairly common use case of composed generators. Composed generators are generators that contain and resume other generators, propagating the yields of the contained generators. We benchmark two such generators depicted in \cref{0x6f9c}: sequential\_gen, which steps through three different generators one by one, and joined\_gen, which instead yields the sum of the yields of the three generators. Conceptually, sequential\_gen composes generators from completion to completion, whereas joined\_gen composes generators from yield to yield. 
+
+\begin{figure}
+  \begin{subfigure}[h]{0.52\linewidth}
+    \begin{minted}[fontsize=\tiny]{rust}
+fn sequential_gen(initial_state: u64) -> impl Generator {
+    move || {
+        let mut first = xorshift_gen(initial_state);
+        let mut out = None;
+        for _ in 0..100 {
+            match Pin::new(&mut first).resume(()) {
+                GeneratorState::Yielded(y) => {
+                    out = Some(y);
+                    yield y;
+                }
+                GeneratorState::Complete(_) => unreachable!(),
+            }
+        }
+
+
+        let mut second = collatz_gen(out.unwrap());
+        let out = loop {
+            match Pin::new(&mut second).resume(()) {
+                GeneratorState::Yielded(y) => yield y,
+                GeneratorState::Complete(r) => break r,
+            }
+        };
+
+
+        let mut third = sieve_gen(out);
+        loop {
+            match Pin::new(&mut third).resume(()) {
+                GeneratorState::Yielded(y) => yield y,
+                GeneratorState::Complete(r) => return r,
+            }
+        }
+    }
+}
+
+    \end{minted}
+  \end{subfigure}
+  \begin{subfigure}[h]{0.48\linewidth}
+  \begin{minted}[fontsize=\tiny]{rust}
+fn joined_gen(initial_state: u64) -> impl Generator {
+    move || {
+        let mut first = xorshift_gen(initial_state);
+        let mut second = collatz_gen(initial_state);
+        let mut third = sieve_gen(initial_state);
+
+
+        loop {
+            let a = match Pin::new(&mut first).resume(()) {
+                GeneratorState::Yielded(y) => y,
+                GeneratorState::Complete(_) => return,
+            };
+
+
+            let b = match Pin::new(&mut second).resume(()) {
+                GeneratorState::Yielded(y) => y,
+                GeneratorState::Complete(_) => return,
+            };
+
+
+            let c = match Pin::new(&mut third).resume(()) {
+                GeneratorState::Yielded(y) => y,
+                GeneratorState::Complete(_) => return,
+            };
+
+
+            yield a + b + c;
+        }
+    }
+}
+
+
+
+
+  \end{minted}
+  \end{subfigure}
+
+  \caption{The two composed generators tested in this section. Each generator consists of propagating the resumptions of multiple inner generators.}
+  \label{0x6f9c}
+\end{figure}
+
+The results of our benchmarks on sequential\_gen and joined\_gen are shown in \cref{0x375c}. On both testing machines, flow machines seem to perform better for sequential\_gen, even if only marginally on the Intel machine. The flow machine implementation of joined\_gen, on the other hand, performs worse on both testing machines. This worse performance is the result of the compiler successfully applying some optimizations for the traditional implementation but not the flow machine one, which will be discussed further in section 6. 
+
+\begin{table}
+  
+  \begin{tabular}{|c|p{0.29\textwidth}|p{0.29\textwidth}|p{0.2\textwidth}|}
+    \hline
+    \multicolumn{4}{|c|}{\textbf{Intel Machine}} \\
+  \hline
+  \textbf{Generator} & \textbf{Average Execution Time:\newline Traditional} & \textbf{Average Execution Time: Flow Machines} & \textbf{Percent \newline Improvement} \\ 
+  \hline
+  sequential\_gen & 6.7757 µs & 6.0480 µs & \color{darkgreen} 10.7\% \\ \hline 
+  joined\_gen & 7.6013 µs & 13.688 µs & \color{red} -80.1\% \\ \hline  
+  \multicolumn{4}{|c|}{\textbf{AMD Machine}} \\
+  \hline
+  sequential\_gen & 3.8134 µs & 3.5305 µs & \color{darkgreen} 7.4\% \\ \hline 
+  joined\_gen & 3.9095 µs & 4.0460 µs & \color{red} -3.5\% \\ \hline 
+  \end{tabular}
+
+  \caption{The comparative performance of composed generators across implementations and testing machines.}
+  \label{0x375c}
+\end{table}
+
+\chapter{Transparency to the Compiler}
+
+As we saw in the prior section, although flow machines certainly reduce the compiler-added resumption overhead, they can sometimes introduce surprising performance regressions, such as those demonstrated by the foldable\_gen in section 5.3. These regressions are the product of the compiler being able to successfully perform certain optimizations—such as inlining, constant folding, and loop unrolling—across the traditional implementation that it cannot always perform across the flow machine implementation. Many of these key optimizations are performed at the LLVM level, or at least after the MIR-level generator transform, so their application is often affected by which generator implementation we decide to use. 
+
+Flow machines encode resumption control flow using dynamic function calls, whereas the traditional implementation uses switch statements. Abstractly, dynamic function calls are much more difficult for the compiler to reason about than switch statements because a switch statement always describes all the possible branches it can take and how those correspond to different inputs. On the other hand, dynamic function calls erase this information, scattering the branches across the program as individual functions. A call to a function pointer could be entirely opaque to the compiler and conceivably jump to any part of the program, unlike a switch statement which fully describes the range of possible control flow it could follow. Ultimately, these differences between switch statements and dynamic calls result in the compiler having less information when optimizing flow machines, occasionally resulting in worse machine code. 
+
+\section{Specific Optimizations}
+
+Now that we have motivated why flow machines are optimized differently than the traditional implementation at a high level, we can turn to discussing specific optimizations and examples.
+
+Inlining, sometimes called inline substitution, is the process of substituting function calls with a copy of the called function's body. This optimization pass, usually at the cost of larger code size, improves performance by eliminating the overhead of the function call (setting up a new stack frame, jumping to the function, returning, etc.) and providing information to future passes. As shown conceptually in \cref{0xfbd3}, eliminating the overhead of the outer function call applies to both flow machines and the traditional implementation of generators. Where flow machines benefit less is from the second advantage of inlining, setting up future optimizations. When a function call is inlined, the body of that function is merged with the body of the outer function, so the compiler can reason about the relationship between the two. This merging is particularly useful for things like removing redundant operations across the two bodies or constant folding.
+
+\begin{figure}
+
+  \begin{center}
+  \includegraphics[scale=0.8]{relabeled-graphs/inline-1.png}
+\end{center}
+
+  \caption{The result of inlining both implementations of generator resume functions, conceptually. Inlining removes the .resume function call in both cases, but for the traditional implementation, doing so inlines more information that could be used for future optimizations. Note that because the flow machine .resume function is just another simple function call, the compiler should almost always decide to inline it.}
+  \label{0xfbd3}
+\end{figure}
+
+Constant folding, as well as constant propagation, is an optimization technique that simplifies operations that act on constants and thus are evaluable at compile time. For example, the expression 10 * 100 will always be evaluated to 1000 at compile time by constant folding. Of course, constant folding and propagation can also work to simplify much more complex expressions, too. By itself, constant folding does not interact poorly with flow machines. It still applies within each internal resumption function, and while constants are not propagated across yield points, they are not propagated across yield points in the traditional implementation, either. On the other hand, when combined with inlining, the compiler can miss opportunities for constant folding over flow machines. When the traditional implementation's resume function is inlined, constants from the outer function can be folded into each branch. This folding will not happen for flow machines because the inner resumption procedures are hidden behind dynamic dispatch. Experimentally, we saw this exact effect, which is conceptually illustrated in \cref{0xb348}, resulting in massive regressions with the foldable\_gen generator tested in section 5.3.
+
+\begin{figure}
+
+  \begin{center}
+  \includegraphics[scale=0.48]{relabeled-graphs/figure 0xb348, senior thesis.png}
+  \end{center}
+
+  \caption{The sequence of compiler optimizations that lead foldable\_gen (from section 5.3) to be drastically better when using the traditional implementation. After inlining, the flow machine implementation cannot be improved, but the traditional one can benefit from constant folding from outside the match/switch statement to inside of it.
+  }
+  \label{0xb348}
+\end{figure}
+
+Loop unrolling is one of the best-known compiler transforms on loops and optimizes loop-like control flow structures by duplicating the loop's body and adjusting the break condition accordingly. In doing so, loop unrolling decreases the number of tests and jumps required to execute the loop and also provides opportunities for future optimizations, such as constant folding, to consolidate the duplicated bodies similar to inlining. While loop unrolling does not interact specially with the internal structure of generator implementations, it is still important to consider because generators are commonly resumed in a loop. Specifically, when used as iterators, generators are commonly resumed until completion as we did when benchmarking (shown in \cref{0xecbe}). If there is no explicit relationship between each iteration of the loop and the next, it is unlikely that loop unrolling will process the traditional and flow machine implementations differently. But, if each iteration depends on the prior, loop unrolling could better optimize the traditional implementation because there is a simplifiable linear relationship between the duplicated bodies. The compiler could fold in the “output” of the prior loop body into the branches of the second body's switch statement in a similar fashion to \cref{0xb348}. In general, it is far more reasonable for the compiler to use information outside the switch statement to optimize its branches, but not the other way around. 
+
+The characteristics of loop unrolling and inlining are largely to blame for the differing performance characteristics of the composed generators of section 5.4. While compiler optimizations were equally successful across implementations of the sequential\_gen generator, they heavily favored the traditional implementation of the joined\_gen generator. In the case of sequential\_gen, each iteration of each loop is not dependent on the prior iteration, except within the generator's internal state. Thus, as discussed above, the compiler will not have exterior information to use to optimize the branches of the traditional implementation post-unrolling and post-inlining. In the case of joined\_gen, though, after the three resume calls in the main loop are inlined and unrolled, it can simplify across the switch statements of the traditional implementation in a way it cannot for flow machines. 
+
+\section{Improving Optimizations}
+Although there are many cases where compiler optimizations favor the traditional implementation over flow machines, this is not an inherent downside of flow machines. Rather, with some adjustments to the compiler, it is entirely feasible that optimizations apply equally as well to both implementations. One of the main issues for flow machines is that almost all optimization passes occur after the generator transformation, so they all must contend with the added complexity of dynamic function calls. Realistically, compiler passes can reasonably treat yield statements almost exactly like entirely opaque, side-effectful function calls, which they could still optimize around. The only caveat is that reordering around yield points needs to be done with more care, as it could have unintended consequences on the memory layout of the generator. Moving more passes before the flow machine transform, while it is still described in terms of yield statements, could help improve the emitted code. 
+
+Even without reordering optimization passes and making them more amenable to yield statements, it is important to note that in most cases, the optimizer is still effective on flow machines. As was demonstrated by our benchmarks, only two generators performed worse when compiled using flow machines due to worse application of compiler optimizations. Furthermore, the majority of optimization opportunities exist within the internal resumption functions, not across them, and those are performed equivalently across both generator implementations.
+
+
 \chapter{Conclusion}
+We have described flow machines, a novel method for transforming generators written using first-class generator syntax into executable resume functions that can be run like any other function. While prior transformations, such as those used by C\# and Rust, encode the flow machine required to resume a generator using switch statements on an enum discriminant, flow machines use dynamic function calls on an internal function pointer. In doing so, they often reduce the overhead required to resume the transformed generator. 
+
+Beyond just describing flow machines, we experimentally implement them into the Rust compiler as an alternative to the current, traditional implementation it uses. Using this implementation, we compare the traditional and flow machine implementations across a variety of sample generators. For the vast majority of these samples, the flow machine implementation performs faster than the traditional implementation, even reaching over a 20\% improvement in the most extreme cases. 
+
+In the few cases where flow machines result in performance degradations, we analyze the causes and present potential solutions for the compiler. Flow machines on generators with fewer than around three distinct states perform worse because such generators do not need a complex control flow structure. However, because the number of distinct states in a generator is statically known, the compiler can simply defer to the traditional implementation. Occasionally, we also see some flow machines perform worse due to their relative opaqueness to the compiler. In these cases, the compiler fails to perform certain optimizations across resume boundaries of flow machine generators despite succeeding for the traditional implementation. To ameliorate these lost optimizations, we propose deferring the generator transform until after more optimization passes have run, allowing them to transparently operate on the generator. 
+
+There are still a few open threads of research for implementing and using flow machines on generators. First, we of course would like to implement and more thoroughly investigate the solutions to the regressive benchmarks described above, including experimenting with the ordering of current compiler optimizations. Second, we would like to test flow machines on a more diverse set of generators, and perhaps even on a full project that extensively uses generators internally. Third, we would like to clean up our integration of flow machines into the Rust compiler, as it currently relies on an inelegant method for creating the inner resume functions. Finally, we would like to investigate the relationship between machine architecture and the performance of generators. As we have seen, our benchmark results occasionally differed surprisingly across our two testing machines. While we guess that these differences are somehow related to how the two machines pipeline and branch predict, these remain just guesses. Furthermore, during some brief, unrigorous testing on a third machine, an Apple M1, which uses an entirely different ISA and architecture, we found even more surprising results. Specifically, the joined\_gen generator, which consistently performed worse when using flow machines on our machines, performed notably better on the M1. Although this was just a casual test performed in passing, it certainly indicates that the relationship between flow machines and architectures is worth future investigation. 
+
+Despite the many potential future research paths for flow machines and generators, we have presented a definition and functioning implementation of them into the Rust compiler, and through our benchmarks, we have demonstrated that the core primitive is faster than the traditional implementation.
 
 \appendix
 \chapter{Some Ancillary Stuff}

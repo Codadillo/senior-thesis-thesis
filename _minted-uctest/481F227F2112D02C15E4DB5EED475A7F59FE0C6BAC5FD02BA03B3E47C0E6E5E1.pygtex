@@ -1,0 +1,16 @@
+\begin{Verbatim}[commandchars=\\\{\}]
+\PYG{k}{fn} \PYG{n+nf}{yields\PYGZus{}intermediate\PYGZus{}gen}\PYG{p}{(}\PYG{n}{cycles}: \PYG{k+kt}{u64}\PYG{p}{)}\PYG{+w}{ }\PYGZhy{}\PYGZgt{} \PYG{n+nc}{impl}\PYG{+w}{ }\PYG{n}{Generator}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{  }\PYG{k}{move}\PYG{+w}{ }\PYG{o}{||}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{      }\PYG{k+kd}{let}\PYG{+w}{ }\PYG{k}{mut}\PYG{+w}{ }\PYG{n}{last\PYGZus{}fib\PYGZus{}nums}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{p}{(}\PYG{l+m+mi}{0}\PYG{p}{,}\PYG{+w}{ }\PYG{l+m+mi}{1}\PYG{p}{);}
+\PYG{+w}{      }\PYG{k+kr}{yield}\PYG{+w}{ }\PYG{n}{last\PYGZus{}fib\PYGZus{}nums}\PYG{p}{.}\PYG{l+m+mi}{0}\PYG{p}{;}
+
+
+\PYG{+w}{      }\PYG{k}{for}\PYG{+w}{ }\PYG{n}{\PYGZus{}}\PYG{+w}{ }\PYG{k}{in}\PYG{+w}{ }\PYG{l+m+mi}{0}\PYG{o}{..}\PYG{l+m+mi}{50000}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{          }\PYG{n}{last\PYGZus{}fib\PYGZus{}nums}\PYG{+w}{ }\PYG{o}{=}\PYG{+w}{ }\PYG{n}{compute\PYGZus{}nth\PYGZus{}fib\PYGZus{}nums}\PYG{p}{(}\PYG{n}{last\PYGZus{}fib\PYGZus{}nums}\PYG{p}{,}\PYG{+w}{ }\PYG{n}{cycles}\PYG{p}{);}
+\PYG{+w}{          }\PYG{k+kr}{yield}\PYG{+w}{ }\PYG{n}{last\PYGZus{}fib\PYGZus{}nums}\PYG{p}{.}\PYG{l+m+mi}{0}\PYG{p}{;}
+\PYG{+w}{          }\PYG{k+kr}{yield}\PYG{+w}{ }\PYG{n}{last\PYGZus{}fib\PYGZus{}nums}\PYG{p}{.}\PYG{l+m+mi}{1}\PYG{p}{;}
+\PYG{+w}{          }\PYG{k+kr}{yield}\PYG{+w}{ }\PYG{n}{last\PYGZus{}fib\PYGZus{}nums}\PYG{p}{.}\PYG{l+m+mi}{0}\PYG{+w}{ }\PYG{o}{*}\PYG{+w}{ }\PYG{n}{last\PYGZus{}fib\PYGZus{}nums}\PYG{p}{.}\PYG{l+m+mi}{1}\PYG{p}{;}
+\PYG{+w}{      }\PYG{p}{\PYGZcb{}}
+\PYG{+w}{  }\PYG{p}{\PYGZcb{}}
+\PYG{p}{\PYGZcb{}}
+\end{Verbatim}

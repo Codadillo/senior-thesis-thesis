@@ -1,0 +1,103 @@
+\relax 
+\@writefile{toc}{\contentsline {chapter}{List of Figures}{v}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{List of Tables}{vii}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{Abstract}{viii}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {1}Introduction}{1}{}\protected@file@percent }
+\@writefile{lof}{\addvspace {10\p@ }}
+\@writefile{lot}{\addvspace {10\p@ }}
+\@writefile{toc}{\contentsline {chapter}{\numberline {2}Background}{5}{}\protected@file@percent }
+\@writefile{lof}{\addvspace {10\p@ }}
+\@writefile{lot}{\addvspace {10\p@ }}
+\@writefile{toc}{\contentsline {section}{\numberline {2.1}Coroutines}{5}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2.1}{\ignorespaces A simple coroutine (written in Rust) that reads from a file until it has read a 1 MB byte block, yielding whenever the operation would block so that the caller can do something useful in the meantime.\relax }}{6}{}\protected@file@percent }
+\providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
+\newlabel{0x783a}{{2.1}{6}}
+\newlabel{0x783a@cref}{{[figure][1][2]2.1}{[1][6][]6}}
+\@writefile{toc}{\contentsline {section}{\numberline {2.2}Language Support for Coroutines}{7}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2.2}{\ignorespaces A basic generator and future written in Rust, Python, and C\#.\relax }}{10}{}\protected@file@percent }
+\newlabel{0x8aec}{{2.2}{10}}
+\newlabel{0x8aec@cref}{{[figure][2][2]2.2}{[1][9][]10}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2.3}{\ignorespaces The abstract generator interface which all Rust generators must implement.\relax }}{11}{}\protected@file@percent }
+\newlabel{0x6b59}{{2.3}{11}}
+\newlabel{0x6b59@cref}{{[figure][3][2]2.3}{[1][9][]11}}
+\@writefile{toc}{\contentsline {chapter}{\numberline {3}Flow Machines}{12}{}\protected@file@percent }
+\@writefile{lof}{\addvspace {10\p@ }}
+\@writefile{lot}{\addvspace {10\p@ }}
+\@writefile{lof}{\contentsline {figure}{\numberline {3.1}{\ignorespaces The traditional and flow machine implementations of state machines written in Rust pseudocode.\relax }}{14}{}\protected@file@percent }
+\newlabel{0x2fb1}{{3.1}{14}}
+\newlabel{0x2fb1@cref}{{[figure][1][3]3.1}{[1][13][]14}}
+\@writefile{toc}{\contentsline {chapter}{\numberline {4}The Rust Compiler}{15}{}\protected@file@percent }
+\@writefile{lof}{\addvspace {10\p@ }}
+\@writefile{lot}{\addvspace {10\p@ }}
+\@writefile{toc}{\contentsline {section}{\numberline {4.1}Intermediate Representations}{15}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4.2}The Query System}{17}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4.3}The Generator Transform}{19}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {4.4}Implementing Flow Machines}{20}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {5}Experimental Evaluation}{24}{}\protected@file@percent }
+\@writefile{lof}{\addvspace {10\p@ }}
+\@writefile{lot}{\addvspace {10\p@ }}
+\@writefile{lot}{\contentsline {table}{\numberline {5.1}{\ignorespaces The specifications of the two benchmarking machines used for evaluating flow machines.\relax }}{25}{}\protected@file@percent }
+\newlabel{0x7ae0}{{5.1}{25}}
+\newlabel{0x7ae0@cref}{{[table][1][5]5.1}{[1][24][]25}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5.1}{\ignorespaces The workload of one benchmark sample for a given benchmark. This code is simplified to remove peculiarities from the benchmarking setup and suite.\relax }}{25}{}\protected@file@percent }
+\newlabel{0xecbe}{{5.1}{25}}
+\newlabel{0xecbe@cref}{{[figure][1][5]5.1}{[1][25][]25}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5.2}{\ignorespaces The form of the generators tested in section 5.1's benchmarks. A version of this generator was created and tested for each $i$ from 1 to 100.\relax }}{26}{}\protected@file@percent }
+\newlabel{0x670e}{{5.2}{26}}
+\newlabel{0x670e@cref}{{[figure][2][5]5.2}{[1][26][]26}}
+\@writefile{toc}{\contentsline {section}{\numberline {5.1}Generators with increasingly more yield points}{26}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {5.3}{\ignorespaces The relationship between the number of distinct yield points and the average execution time of a generator of only yields.\relax }}{27}{}\protected@file@percent }
+\newlabel{0x9422}{{5.3}{27}}
+\newlabel{0x9422@cref}{{[figure][3][5]5.3}{[1][26][]27}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5.4}{\ignorespaces A simple generator that alternates between yields and a scalable amount of intermediate compute. Note that we add in extra yield points to get this benchmark above the distinct state threshold found in section 5.1.\relax }}{29}{}\protected@file@percent }
+\newlabel{0xd813}{{5.4}{29}}
+\newlabel{0xd813@cref}{{[figure][4][5]5.4}{[1][29][]29}}
+\@writefile{toc}{\contentsline {section}{\numberline {5.2}Generators with intermediate compute per resumption}{29}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {5.5}{\ignorespaces The relationship between the amount of intermediate compute between yields and the average execution time of the generator depicted in \cref  {0xd813}.\relax }}{30}{}\protected@file@percent }
+\newlabel{0xd7e5}{{5.5}{30}}
+\newlabel{0xd7e5@cref}{{[figure][5][5]5.5}{[1][30][]30}}
+\@writefile{toc}{\contentsline {section}{\numberline {5.3}Miscellaneous generators}{31}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {5.2}{\ignorespaces The comparative performance of the two generator implementations across a variety of generators.\relax }}{32}{}\protected@file@percent }
+\newlabel{0x449c}{{5.2}{32}}
+\newlabel{0x449c@cref}{{[table][2][5]5.2}{[1][31][]32}}
+\@writefile{toc}{\contentsline {section}{\numberline {5.4}Composed Generators}{34}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {5.6}{\ignorespaces The two composed generators tested in this section. Each generator consists of propagating the resumptions of multiple inner generators.\relax }}{35}{}\protected@file@percent }
+\newlabel{0x6f9c}{{5.6}{35}}
+\newlabel{0x6f9c@cref}{{[figure][6][5]5.6}{[1][34][]35}}
+\@writefile{lot}{\contentsline {table}{\numberline {5.3}{\ignorespaces The comparative performance of composed generators across implementations and testing machines.\relax }}{35}{}\protected@file@percent }
+\newlabel{0x375c}{{5.3}{35}}
+\newlabel{0x375c@cref}{{[table][3][5]5.3}{[1][34][]35}}
+\@writefile{toc}{\contentsline {chapter}{\numberline {6}Transparency to the Compiler}{36}{}\protected@file@percent }
+\@writefile{lof}{\addvspace {10\p@ }}
+\@writefile{lot}{\addvspace {10\p@ }}
+\@writefile{toc}{\contentsline {section}{\numberline {6.1}Specific Optimizations}{37}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {6.1}{\ignorespaces The result of inlining both implementations of generator resume functions, conceptually. Inlining removes the .resume function call in both cases, but for the traditional implementation, doing so inlines more information that could be used for future optimizations. Note that because the flow machine .resume function is just another simple function call, the compiler should almost always decide to inline it.\relax }}{38}{}\protected@file@percent }
+\newlabel{0xfbd3}{{6.1}{38}}
+\newlabel{0xfbd3@cref}{{[figure][1][6]6.1}{[1][37][]38}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6.2}{\ignorespaces The sequence of compiler optimizations that lead foldable\_gen (from section 5.3) to be drastically better when using the traditional implementation. After inlining, the flow machine implementation cannot be improved, but the traditional one can benefit from constant folding from outside the match/switch statement to inside of it. \relax }}{40}{}\protected@file@percent }
+\newlabel{0xb348}{{6.2}{40}}
+\newlabel{0xb348@cref}{{[figure][2][6]6.2}{[1][39][]40}}
+\@writefile{toc}{\contentsline {section}{\numberline {6.2}Improving Optimizations}{41}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {chapter}{\numberline {7}Conclusion}{43}{}\protected@file@percent }
+\@writefile{lof}{\addvspace {10\p@ }}
+\@writefile{lot}{\addvspace {10\p@ }}
+\bibstyle{plain}
+\bibdata{uctest}
+\@writefile{toc}{\contentsline {chapter}{\numberline {A}Some Ancillary Stuff}{46}{}\protected@file@percent }
+\@writefile{lof}{\addvspace {10\p@ }}
+\@writefile{lot}{\addvspace {10\p@ }}
+\gdef\minted@oldcachelist{,
+  pastie.pygstyle,
+  75C5AB6260F00E38D21E28F4B968074359FE0C6BAC5FD02BA03B3E47C0E6E5E1.pygtex,
+  C515C14966F0D7EFC682FAA149ED1A1459FE0C6BAC5FD02BA03B3E47C0E6E5E1.pygtex,
+  597783D407BD890CA1718400C8C40B0B359208581C751D71E3B9AEFA19F8A87A.pygtex,
+  D9C8A600464E6382DC952D10671154A42C02962033CA28B2F8E3B7023A757CBF.pygtex,
+  8B1EA29E2A86BDFBC52072BD52974EEE59FE0C6BAC5FD02BA03B3E47C0E6E5E1.pygtex,
+  B0DCC708DC78FB0C886CC1048925D3A559FE0C6BAC5FD02BA03B3E47C0E6E5E1.pygtex,
+  AE9703CCC1DC756530234EFF9604F08B59FE0C6BAC5FD02BA03B3E47C0E6E5E1.pygtex,
+  A31956B001CACF13BE5EA55018883ED659FE0C6BAC5FD02BA03B3E47C0E6E5E1.pygtex,
+  481F227F2112D02C15E4DB5EED475A7F59FE0C6BAC5FD02BA03B3E47C0E6E5E1.pygtex,
+  AAEEA65001220C23C0A368FECA1AFE4D59FE0C6BAC5FD02BA03B3E47C0E6E5E1.pygtex,
+  116B9288E5F5F08356EF5B240844095A59FE0C6BAC5FD02BA03B3E47C0E6E5E1.pygtex}
+\@writefile{toc}{\contentsline {chapter}{Bibliography}{47}{}\protected@file@percent }
+\gdef \@abspage@last{56}

@@ -1,0 +1,18 @@
+\begin{Verbatim}[commandchars=\\\{\}]
+\PYG{x}{// A simple generator and future in Rust}
+\PYG{x}{fn generator() \PYGZhy{}\PYGZgt{} impl Generator \PYGZob{}}
+\PYG{x}{  yield some\PYGZus{}operation();}
+\PYG{x}{  if condition() \PYGZob{}}
+\PYG{x}{      yield another\PYGZus{}operation();}
+\PYG{x}{  \PYGZcb{}}
+\PYG{x}{\PYGZcb{}}
+
+
+\PYG{x}{async fn future() \PYGZhy{}\PYGZgt{} impl Future \PYGZob{}}
+\PYG{x}{  some\PYGZus{}future().await;}
+
+\PYG{x}{  if condition() \PYGZob{}}
+\PYG{x}{      another\PYGZus{}future().await}
+\PYG{x}{  \PYGZcb{}}
+\PYG{x}{\PYGZcb{}}
+\end{Verbatim}

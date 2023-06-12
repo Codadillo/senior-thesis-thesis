@@ -1,0 +1,20 @@
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {2.1}{\ignorespaces A simple coroutine (written in Rust) that reads from a file until it has read a 1 MB byte block, yielding whenever the operation would block so that the caller can do something useful in the meantime.\relax }}{6}{}%
+\contentsline {figure}{\numberline {2.2}{\ignorespaces A basic generator and future written in Rust, Python, and C\#.\relax }}{10}{}%
+\contentsline {figure}{\numberline {2.3}{\ignorespaces The abstract generator interface which all Rust generators must implement.\relax }}{11}{}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {3.1}{\ignorespaces The traditional and flow machine implementations of state machines written in Rust pseudocode.\relax }}{14}{}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {5.1}{\ignorespaces The workload of one benchmark sample for a given benchmark. This code is simplified to remove peculiarities from the benchmarking setup and suite.\relax }}{25}{}%
+\contentsline {figure}{\numberline {5.2}{\ignorespaces The form of the generators tested in section 5.1's benchmarks. A version of this generator was created and tested for each $i$ from 1 to 100.\relax }}{26}{}%
+\contentsline {figure}{\numberline {5.3}{\ignorespaces The relationship between the number of distinct yield points and the average execution time of a generator of only yields.\relax }}{27}{}%
+\contentsline {figure}{\numberline {5.4}{\ignorespaces A simple generator that alternates between yields and a scalable amount of intermediate compute. Note that we add in extra yield points to get this benchmark above the distinct state threshold found in section 5.1.\relax }}{29}{}%
+\contentsline {figure}{\numberline {5.5}{\ignorespaces The relationship between the amount of intermediate compute between yields and the average execution time of the generator depicted in \cref {0xd813}.\relax }}{30}{}%
+\contentsline {figure}{\numberline {5.6}{\ignorespaces The two composed generators tested in this section. Each generator consists of propagating the resumptions of multiple inner generators.\relax }}{35}{}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {6.1}{\ignorespaces The result of inlining both implementations of generator resume functions, conceptually. Inlining removes the .resume function call in both cases, but for the traditional implementation, doing so inlines more information that could be used for future optimizations. Note that because the flow machine .resume function is just another simple function call, the compiler should almost always decide to inline it.\relax }}{38}{}%
+\contentsline {figure}{\numberline {6.2}{\ignorespaces The sequence of compiler optimizations that lead foldable\_gen (from section 5.3) to be drastically better when using the traditional implementation. After inlining, the flow machine implementation cannot be improved, but the traditional one can benefit from constant folding from outside the match/switch statement to inside of it. \relax }}{40}{}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }

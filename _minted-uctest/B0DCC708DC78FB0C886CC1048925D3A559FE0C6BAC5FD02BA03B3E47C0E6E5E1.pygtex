@@ -1,0 +1,41 @@
+\begin{Verbatim}[commandchars=\\\{\}]
+\PYG{+w}{  }\PYG{k}{enum} \PYG{n+nc}{TraditionalGenerator}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{    }\PYG{n}{U1}\PYG{p}{(}\PYG{n}{U1}\PYG{p}{),}
+\PYG{+w}{    }\PYG{n}{U2}\PYG{p}{(}\PYG{n}{U2}\PYG{p}{),}
+\PYG{+w}{    }\PYG{o}{..}\PYG{p}{.,}
+\PYG{+w}{    }\PYG{n}{Un}\PYG{p}{(}\PYG{n}{Un}\PYG{p}{),}
+\PYG{p}{\PYGZcb{}}
+
+
+\PYG{k}{impl}\PYG{+w}{ }\PYG{n}{Generator}\PYG{o}{\PYGZlt{}}\PYG{n}{Sigma}\PYG{o}{\PYGZgt{}}\PYG{+w}{ }\PYG{k}{for}\PYG{+w}{ }\PYG{n}{TraditionalGenerator}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{    }\PYG{k}{fn} \PYG{n+nf}{resume}\PYG{p}{(}\PYG{n+nb+bp}{self}: \PYG{n+nc}{Pin}\PYG{o}{\PYGZlt{}\PYGZam{}}\PYG{k}{mut}\PYG{+w}{ }\PYG{n+nb+bp}{Self}\PYG{o}{\PYGZgt{}}\PYG{p}{,}\PYG{+w}{ }\PYG{n}{arg}: \PYG{n+nc}{Sigma}\PYG{p}{)}\PYG{+w}{ }\PYGZhy{}\PYGZgt{} \PYG{n+nc}{Y}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{        }\PYG{k}{match}\PYG{+w}{ }\PYG{n+nb+bp}{self}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{            }\PYG{n}{U1}\PYG{p}{(}\PYG{n}{s}\PYG{p}{)}\PYG{+w}{ }\PYG{o}{=\PYGZgt{}}\PYG{+w}{ }\PYG{n}{Delta1}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{p}{,}\PYG{+w}{ }\PYG{n}{s}\PYG{p}{,}\PYG{+w}{ }\PYG{n}{arg}\PYG{p}{),}
+\PYG{+w}{            }\PYG{n}{U2}\PYG{p}{(}\PYG{n}{s}\PYG{p}{)}\PYG{+w}{ }\PYG{o}{=\PYGZgt{}}\PYG{+w}{ }\PYG{n}{Delta2}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{p}{,}\PYG{+w}{ }\PYG{n}{s}\PYG{p}{,}\PYG{+w}{ }\PYG{n}{arg}\PYG{p}{),}
+\PYG{+w}{            }\PYG{o}{..}\PYG{p}{.,}
+\PYG{+w}{            }\PYG{n}{Un}\PYG{p}{(}\PYG{n}{s}\PYG{p}{)}\PYG{+w}{ }\PYG{o}{=\PYGZgt{}}\PYG{+w}{ }\PYG{n}{DeltaN}\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{p}{,}\PYG{+w}{ }\PYG{n}{s}\PYG{p}{,}\PYG{+w}{ }\PYG{n}{arg}\PYG{p}{),}
+\PYG{+w}{        }\PYG{p}{\PYGZcb{}}
+\PYG{+w}{    }\PYG{p}{\PYGZcb{}}
+\PYG{p}{\PYGZcb{}}
+
+
+\PYG{k}{struct} \PYG{n+nc}{FlowMachineGenerator}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{    }\PYG{n}{p}: \PYG{n+nc}{fn}\PYG{p}{(}\PYG{n}{Pin}\PYG{o}{\PYGZlt{}\PYGZam{}}\PYG{k}{mut}\PYG{+w}{ }\PYG{n+nb+bp}{Self}\PYG{o}{\PYGZgt{}}\PYG{p}{,}\PYG{+w}{ }\PYG{n}{Sigma}\PYG{p}{)}\PYG{+w}{ }\PYGZhy{}\PYGZgt{} \PYG{n+nc}{Y}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n}{s}: \PYG{n+nc}{FlowMachineGeneratorS}\PYG{p}{,}
+\PYG{p}{\PYGZcb{}}
+
+
+\PYG{k}{union} \PYG{n+nc}{FlowMachineGeneratorS}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{    }\PYG{n}{u1}: \PYG{n+nc}{U1}\PYG{p}{,}
+\PYG{+w}{    }\PYG{n}{u2}: \PYG{n+nc}{U2}\PYG{p}{,}
+\PYG{+w}{    }\PYG{o}{..}\PYG{p}{.,}
+\PYG{+w}{    }\PYG{n}{un}: \PYG{n+nc}{Un}\PYG{p}{,}
+\PYG{p}{\PYGZcb{}}
+
+
+\PYG{k}{impl}\PYG{+w}{ }\PYG{n}{Generator}\PYG{o}{\PYGZlt{}}\PYG{n}{Sigma}\PYG{o}{\PYGZgt{}}\PYG{+w}{ }\PYG{k}{for}\PYG{+w}{ }\PYG{n}{FlowMachineGenerator}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{    }\PYG{k}{fn} \PYG{n+nf}{resume}\PYG{p}{(}\PYG{n+nb+bp}{self}: \PYG{n+nc}{Pin}\PYG{o}{\PYGZlt{}\PYGZam{}}\PYG{k}{mut}\PYG{+w}{ }\PYG{n+nb+bp}{Self}\PYG{o}{\PYGZgt{}}\PYG{p}{,}\PYG{+w}{ }\PYG{n}{arg}: \PYG{n+nc}{Sigma}\PYG{p}{)}\PYG{+w}{ }\PYGZhy{}\PYGZgt{} \PYG{n+nc}{Y}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{        }\PYG{p}{(}\PYG{n+nb+bp}{self}\PYG{p}{.}\PYG{n}{p}\PYG{p}{)(}\PYG{n+nb+bp}{self}\PYG{p}{,}\PYG{+w}{ }\PYG{n}{arg}\PYG{p}{)}
+\PYG{+w}{    }\PYG{p}{\PYGZcb{}}
+\PYG{p}{\PYGZcb{}}
+\end{Verbatim}

@@ -1,0 +1,15 @@
+\begin{Verbatim}[commandchars=\\\{\}]
+\PYG{c+c1}{// A simple generator and future in C\PYGZsh{}}
+\PYG{n}{public}\PYG{+w}{ }\PYG{n}{IEnumerable}\PYG{o}{\PYGZlt{}}\PYG{n}{Output}\PYG{o}{\PYGZgt{}}\PYG{+w}{ }\PYG{n}{Generator}\PYG{p}{()}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{    }\PYG{k+kr}{yield}\PYG{+w}{ }\PYG{k}{return}\PYG{+w}{ }\PYG{n}{some\PYGZus{}operation}\PYG{p}{();}
+\PYG{+w}{    }\PYG{k}{if}\PYG{+w}{ }\PYG{p}{(}\PYG{n}{condition}\PYG{p}{())}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{        }\PYG{k+kr}{yield}\PYG{+w}{ }\PYG{k}{return}\PYG{+w}{ }\PYG{n}{another\PYGZus{}operation}\PYG{p}{();}
+\PYG{+w}{    }\PYG{p}{\PYGZcb{}}
+\PYG{p}{\PYGZcb{}}
+\PYG{n}{public}\PYG{+w}{ }\PYG{k}{static}\PYG{+w}{ }\PYG{k}{async}\PYG{+w}{ }\PYG{n}{Task}\PYG{+w}{ }\PYG{n}{Future}\PYG{p}{()}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{    }\PYG{k}{await}\PYG{+w}{ }\PYG{n}{some\PYGZus{}future}\PYG{p}{();}
+\PYG{+w}{    }\PYG{k}{if}\PYG{+w}{ }\PYG{p}{(}\PYG{n}{condition}\PYG{p}{())}\PYG{+w}{ }\PYG{p}{\PYGZob{}}
+\PYG{+w}{        }\PYG{k}{await}\PYG{+w}{ }\PYG{n}{another\PYGZus{}future}\PYG{p}{();}
+\PYG{+w}{    }\PYG{p}{\PYGZcb{}}
+\PYG{p}{\PYGZcb{}}
+\end{Verbatim}

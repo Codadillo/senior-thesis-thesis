@@ -1,0 +1,15 @@
+\begin{Verbatim}[commandchars=\\\{\}]
+\PYG{x}{\PYGZsh{} A simple generator and future in Python}
+\PYG{x}{def generator():}
+\PYG{x}{    yield some\PYGZus{}operation()}
+
+\PYG{x}{    if condition():}
+\PYG{x}{        yield another\PYGZus{}operation()}
+
+
+\PYG{x}{async def future():}
+\PYG{x}{    await some\PYGZus{}future()}
+
+\PYG{x}{    if condition():}
+\PYG{x}{        await another\PYGZus{}future()}
+\end{Verbatim}
